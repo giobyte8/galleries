@@ -38,15 +38,15 @@ dependencies {
 	// from auto-creating a second default datasource.
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 
-	implementation 'org.jobrunr:jobrunr-spring-boot-4-starter:8.5.2'
-	implementation 'org.xerial:sqlite-jdbc:3.53.0.0'
+	implementation 'org.jobrunr:jobrunr-spring-boot-4-starter:8.8.2'
+	implementation 'org.xerial:sqlite-jdbc:3.53.4.0'
 
 	implementation 'com.drewnoakes:metadata-extractor:2.19.0'
 	implementation 'commons-codec:commons-codec:1.20.0'
 
 	// Protobuf is used for OTLP metrics export, and we need to ensure a
 	// compatible version is included.
-	implementation 'com.google.protobuf:protobuf-java:4.34.1'
+	implementation 'com.google.protobuf:protobuf-java:4.36.1'
 
 	// TimeShape is used for timezone resolution based on coordinates
 	implementation('net.iakovlev:timeshape:2025b.26') {
