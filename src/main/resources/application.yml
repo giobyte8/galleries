@@ -91,7 +91,5 @@ management:
     metrics:
       export:
         enabled: ${OTEL_ENABLED:false}
+        step: 1m
         url: ${OTEL_COLLECTOR_HTTP_ENDPOINT:http://localhost:4318}/v1/metrics
-
-        # Use higher value in production
-        step: 5s

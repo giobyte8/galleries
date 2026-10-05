@@ -38,27 +38,27 @@ dependencies {
 	// from auto-creating a second default datasource.
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 
-	implementation 'org.jobrunr:jobrunr-spring-boot-4-starter:8.8.2'
+	implementation 'org.jobrunr:jobrunr-spring-boot-4-starter:9.0.0'
 	implementation 'org.xerial:sqlite-jdbc:3.53.4.0'
 
-	implementation 'com.drewnoakes:metadata-extractor:2.19.0'
-	implementation 'commons-codec:commons-codec:1.20.0'
+	implementation 'com.drewnoakes:metadata-extractor:2.21.0'
+	implementation 'commons-codec:commons-codec:1.22.1'
 
 	// Protobuf is used for OTLP metrics export, and we need to ensure a
 	// compatible version is included.
-	implementation 'com.google.protobuf:protobuf-java:4.36.1'
+	implementation 'com.google.protobuf:protobuf-java:4.36.2'
 
 	// TimeShape is used for timezone resolution based on coordinates
-	implementation('net.iakovlev:timeshape:2025b.26') {
+	implementation('net.iakovlev:timeshape:2026b.29') {
 
 		// Avoid pulling an older protobuf that breaks OTLP metrics.
 		exclude group: 'com.google.protobuf', module: 'protobuf-java'
 	}
 
 	annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
-	annotationProcessor 'org.projectlombok:lombok:1.18.42'
+	annotationProcessor 'org.projectlombok:lombok:1.18.48'
 
-	compileOnly 'org.projectlombok:lombok:1.18.42'
+	compileOnly 'org.projectlombok:lombok:1.18.48'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 }
 
