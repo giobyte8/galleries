@@ -1,4 +1,12 @@
 
+// Unique constraint to Directory.id
+// Backing index speeds up lookups like MATCH (d:Directory { id: $id })
+// used by the media and directory listing endpoints
+CREATE CONSTRAINT DirectoryIdUnique
+IF NOT EXISTS
+FOR (dir:Directory)
+REQUIRE dir.id IS UNIQUE;
+
 // Add unique constraint to Directory.path
 CREATE CONSTRAINT DirectoryPathUnique
 IF NOT EXISTS

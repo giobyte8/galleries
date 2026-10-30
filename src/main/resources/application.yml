@@ -87,6 +87,12 @@ management:
       exposure:
         include: health, metrics
 
+  opentelemetry:
+    resource-attributes:
+      service.namespace: galleries
+      service.name: ${spring.application.name:galleries}
+      service.instance.id: ${HOSTNAME:${random.uuid}}
+
   otlp:
     metrics:
       export:

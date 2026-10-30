@@ -60,3 +60,10 @@ MERGE (ss:Directory {
     version: 0,
     status: 'SCAN_PENDING'
 });
+
+
+// --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+// Inspecting schema indexes and constraints
+
+SHOW INDEXES;
+SHOW CONSTRAINTS;

@@ -24,9 +24,9 @@ into your IDE.
 - A media library to test scanner behavior
   - You can start with: `src/test/resources/galleries`
 
-### Setup application properties
+### Set up application properties
 
-Some properties commonly overridden in IDE run configs:
+Some properties are commonly overridden in IDE run configs:
 
 ```yaml
 spring.rabbitmq.username: <value>
@@ -111,6 +111,23 @@ Run tests from terminal:
 
 From IntelliJ, run `testing.suites.test` and
 `testing.suites.integrationTest` from `build.gradle`.
+
+## AI Agents
+
+### Neo4j MCP
+
+In order to give the MCP access to your dev database, the password must be set
+in agent's environment.
+
+For copilot cli:
+```shell
+# Make sure `.env` file contains the `COPILOT_MCP_NEO4J_PASSWORD` variable.
+#  Notice: `set -a` indicates all variables assigned in this shell will be
+#          exported to the environment.
+
+set -a; source .env; set +a
+copilot
+```
 
 ## Building for production
 
