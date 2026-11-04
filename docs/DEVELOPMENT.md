@@ -3,6 +3,7 @@
 - [Local development](#local-development)
 - [Testing](#testing)
   - [Integration tests](#integration-tests)
+- [Observability](#observability)
 - [Building for production](#building-for-production)
   - [Executing jar file](#executing-jar-file)
 - [Building and releasing Docker images](#building-and-releasing-docker-images)
@@ -112,6 +113,13 @@ Run tests from terminal:
 From IntelliJ, run `testing.suites.test` and
 `testing.suites.integrationTest` from `build.gradle`.
 
+## Observability
+
+The API dashboard is in `observability/grafana/api.json`. Import it into
+Grafana with **Dashboards > New > Import**, select the Prometheus datasource
+used by the OpenTelemetry Collector, and save. The dashboard shows API latency, media query timings, result totals,
+Neo4j query/result timing, and connection wait/use times.
+
 ## AI Agents
 
 ### Neo4j MCP
@@ -210,4 +218,3 @@ cd docker
 
 The release flow builds locally first and runs the same smoke check before
 pushing the multi-arch image.
-

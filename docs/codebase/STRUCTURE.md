@@ -13,6 +13,7 @@
 | `src/integrationTest/resources/` | Integration-test-only config | `src/integrationTest/resources/application.yml` |
 | `docs/` | Architecture/development documentation | `README.md`, `docs/DEVELOPMENT.md`, `docs/architecture.md` |
 | `database/` | Cypher schema/queries for graph storage setup | `database/up/1_schema.cypher`, `database/queries.cypher` |
+| `observability/` | Grafana dashboards for application telemetry | `observability/grafana/api.json` |
 | `docker/` | Dockerfile + image helper scripts | `docker/galleries.dockerfile`, `docker/image_build.bash` |
 | `scripts/` | Local utility scripts and env template | `scripts/template.env`, `scripts/dev_data_reset.sh` |
 | `.github/specs/` | Requirement/spec markdown files | `.github/specs/1_ADMIN_UI.md` |

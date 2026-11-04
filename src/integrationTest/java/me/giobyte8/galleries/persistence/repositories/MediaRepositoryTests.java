@@ -9,6 +9,7 @@ import me.giobyte8.galleries.persistence.models.Image;
 import me.giobyte8.galleries.persistence.models.MediaFileStatus;
 import me.giobyte8.galleries.persistence.models.Video;
 import me.giobyte8.galleries.scanner.BaseIntegrationTest;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -52,6 +53,66 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
 
     @Autowired
     private VideoRepository videoRepository;
+
+    @Autowired
+    private MeterRegistry meterRegistry;
+
+    @Test
+    void recordsQueryAndDriverMetrics() {
+        var parent = createDir("metrics/");
+        var existingPageTimer = meterRegistry.find("gl.media.query")
+                .tag("query", "page")
+                .tag("recursive", "false")
+                .timer();
+        var existingCountTimer = meterRegistry.find("gl.media.query")
+                .tag("query", "count")
+                .tag("recursive", "false")
+                .timer();
+        var existingTotal = meterRegistry.find("gl.media.total")
+                .tag("recursive", "false")
+                .summary();
+        var pageCount = existingPageTimer == null
+                ? 0
+                : existingPageTimer.count();
+        var countCount = existingCountTimer == null
+                ? 0
+                : existingCountTimer.count();
+        var totalCount = existingTotal == null ? 0 : existingTotal.count();
+
+        mediaRepository.findAllMediaByParentId(
+                parent.getId(),
+                PageRequest.of(0, 10)
+        );
+
+        assertEquals(
+                1,
+                meterRegistry.get("gl.media.query")
+                        .tag("query", "page")
+                        .tag("recursive", "false")
+                        .timer()
+                        .count() - pageCount
+        );
+        assertEquals(
+                1,
+                meterRegistry.get("gl.media.query")
+                        .tag("query", "count")
+                        .tag("recursive", "false")
+                        .timer()
+                        .count() - countCount
+        );
+        assertEquals(
+                1,
+                meterRegistry.get("gl.media.total")
+                        .tag("recursive", "false")
+                        .summary()
+                        .count() - totalCount
+        );
+        assertTrue(meterRegistry.find("db.client.connection.wait.time")
+                .timer().count() > 0);
+        assertTrue(meterRegistry.find(
+                "neo4j.db.client.session.run.duration"
+        ).timer().count() > 0);
+    }
 
     @Test
     void findAllMediaByParentIdWithoutData() {
@@ -274,5 +335,3 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
         return video;
     }
 }
-
-

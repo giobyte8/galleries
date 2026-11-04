@@ -77,10 +77,20 @@ management:
 
       # Toggles histogram for specific metrics
       percentiles-histogram:
+        http.server.requests: true
+        gl.media.query: true
+        gl.media.total: true
+        db.client.connection.wait.time: true
+        db.client.connection.use.time: true
+        neo4j.db.client.session.run.duration: true
+        neo4j.db.client.result.list.duration: true
         gl.scan.request: true
         gl.scan.media.found: true
         gl.scan.media.meta-extraction: true
         gl.scan.media.change-detection: true
+      slo:
+        http.server.requests: [500ms]
+        gl.media.query: [500ms]
 
   endpoints:
     web:
