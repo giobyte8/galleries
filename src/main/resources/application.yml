@@ -97,6 +97,10 @@ management:
       exposure:
         include: health, metrics
 
+  tracing:
+    export:
+      enabled: false
+
   opentelemetry:
     resource-attributes:
       service.namespace: galleries

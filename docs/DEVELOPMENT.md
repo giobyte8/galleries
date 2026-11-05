@@ -119,6 +119,7 @@ The API dashboard is in `observability/grafana/api.json`. Import it into
 Grafana with **Dashboards > New > Import**, select the Prometheus datasource
 used by the OpenTelemetry Collector, and save. The dashboard shows API latency, media query timings, result totals,
 Neo4j query/result timing, and connection wait/use times.
+Trace export is disabled; the current setup exports metrics only.
 
 ## AI Agents
 
