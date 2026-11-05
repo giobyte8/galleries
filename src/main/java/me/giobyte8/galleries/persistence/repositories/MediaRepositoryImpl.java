@@ -106,7 +106,7 @@ public class MediaRepositoryImpl implements MediaRepository {
             );
         }
         metricsService.recordValue(
-                Metric.MEDIA_TOTAL,
+                Metric.MEDIA_QUERY_COUNT,
                 total,
                 "recursive", Boolean.toString(recursive)
         );

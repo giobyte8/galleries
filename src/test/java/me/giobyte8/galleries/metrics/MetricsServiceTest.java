@@ -31,17 +31,17 @@ class MetricsServiceTest {
     }
 
     @Test
-    void recordsDistributionSummaryWithTags() {
+    void recordsMediaQueryCountWithTags() {
         var registry = new SimpleMeterRegistry();
         var metricsService = new ApplicationMetricsService(registry);
 
         metricsService.recordValue(
-                Metric.MEDIA_TOTAL,
+                Metric.MEDIA_QUERY_COUNT,
                 75,
                 "recursive", "false"
         );
 
-        var summary = registry.get("gl.media.total")
+        var summary = registry.get("gl.media.query.count")
                 .tag("recursive", "false")
                 .summary();
         assertEquals(1, summary.count());

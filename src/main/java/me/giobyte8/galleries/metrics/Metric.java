@@ -8,9 +8,9 @@ public enum Metric {
     /// Tags: query=page|count, recursive=true|false
     MEDIA_QUERY("gl.media.query"),
 
-    /// Distribution of media totals returned by the count query.
+    /// Distribution of media counts returned by media queries.
     /// Tag: recursive=true|false
-    MEDIA_TOTAL("gl.media.total");
+    MEDIA_QUERY_COUNT("gl.media.query.count");
 
     private final String name;
 

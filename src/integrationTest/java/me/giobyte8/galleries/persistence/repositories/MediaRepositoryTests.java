@@ -68,7 +68,8 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
                 .tag("query", "count")
                 .tag("recursive", "false")
                 .timer();
-        var existingTotal = meterRegistry.find("gl.media.total")
+        var existingQueryCount = meterRegistry
+                .find("gl.media.query.count")
                 .tag("recursive", "false")
                 .summary();
         var pageCount = existingPageTimer == null
@@ -77,7 +78,9 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
         var countCount = existingCountTimer == null
                 ? 0
                 : existingCountTimer.count();
-        var totalCount = existingTotal == null ? 0 : existingTotal.count();
+        var queryCount = existingQueryCount == null
+                ? 0
+                : existingQueryCount.count();
 
         mediaRepository.findAllMediaByParentId(
                 parent.getId(),
@@ -102,10 +105,10 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
         );
         assertEquals(
                 1,
-                meterRegistry.get("gl.media.total")
+                meterRegistry.get("gl.media.query.count")
                         .tag("recursive", "false")
                         .summary()
-                        .count() - totalCount
+                        .count() - queryCount
         );
         assertTrue(meterRegistry.find("db.client.connection.wait.time")
                 .timer().count() > 0);

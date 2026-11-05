@@ -155,12 +155,12 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, recursive) (rate(gl_media_total_bucket{service_name=\"galleries\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, recursive) (rate(gl_media_query_count_bucket{service_name=\"galleries\"}[5m])))",
           "legendFormat": "recursive={{recursive}} p95",
           "refId": "A"
         }
       ],
-      "title": "Media totals per request (p95)",
+      "title": "Media count per request (p95)",
       "type": "timeseries"
     },
     {
@@ -194,12 +194,12 @@
           "refId": "A"
         },
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(neo4j_db_client_result_list_duration_milliseconds_bucket{service_name=\"galleries\"}[5m])))",
-          "legendFormat": "result list p95",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(neo4j_db_client_bolt_handle_duration_milliseconds_bucket{service_name=\"galleries\"}[5m])))",
+          "legendFormat": "Bolt result handling p95",
           "refId": "B"
         }
       ],
-      "title": "Neo4j query execution and result retrieval (p95)",
+      "title": "Neo4j query execution and Bolt handling (p95)",
       "type": "timeseries"
     },
     {

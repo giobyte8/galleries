@@ -79,11 +79,11 @@ management:
       percentiles-histogram:
         http.server.requests: true
         gl.media.query: true
-        gl.media.total: true
+        gl.media.query.count: true
         db.client.connection.wait.time: true
         db.client.connection.use.time: true
+        neo4j.db.client.bolt.handle.duration: true
         neo4j.db.client.session.run.duration: true
-        neo4j.db.client.result.list.duration: true
         gl.scan.request: true
         gl.scan.media.found: true
         gl.scan.media.meta-extraction: true
