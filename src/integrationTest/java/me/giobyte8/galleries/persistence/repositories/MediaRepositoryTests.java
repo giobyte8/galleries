@@ -11,6 +11,8 @@ import me.giobyte8.galleries.persistence.models.Video;
 import me.giobyte8.galleries.scanner.BaseIntegrationTest;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
+import org.neo4j.driver.Driver;
+import org.neo4j.driver.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageRequest;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -56,6 +59,9 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
 
     @Autowired
     private MeterRegistry meterRegistry;
+
+    @Autowired
+    private Driver neo4jDriver;
 
     @Test
     void recordsQueryAndDriverMetrics() {
@@ -224,6 +230,50 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
     }
 
     @Test
+    void findAllMediaByParentIdReturnsDualLabeledMediaOnce() {
+        var parent = createDir("dual-label/");
+        createImage(parent, "dual-label/photo.jpg", MediaFileStatus.AVAILABLE);
+        try (Session session = neo4jDriver.session()) {
+            session.executeWriteWithoutResult(tx -> tx.run("""
+                    MATCH (m:Image { path: $path })
+                    SET m:Video
+                    """, Map.of("path", "dual-label/photo.jpg")));
+        }
+
+        var page = mediaRepository.findAllMediaByParentId(
+                parent.getId(),
+                PageRequest.of(0, 10)
+        );
+
+        assertEquals(1, page.getTotalElements());
+        assertEquals(1, page.getContent().size());
+        assertEquals("IMAGE", page.getContent().getFirst().mediaType());
+    }
+
+    @Test
+    void findAllMediaByParentIdHidesOriginalWithEditedVariant() {
+        var parent = createDir("edited/");
+        createImage(parent, "edited/photo.jpg", MediaFileStatus.AVAILABLE);
+        createImage(parent, "edited/photo_edit.jpg",
+                MediaFileStatus.AVAILABLE);
+        assertTrue(imgRepository.linkEditedToOriginal(
+                parent,
+                "edited/photo_edit.jpg",
+                "edited/photo.jpg"
+        ));
+
+        var page = mediaRepository.findAllMediaByParentId(
+                parent.getId(),
+                PageRequest.of(0, 10)
+        );
+
+        assertEquals(1, page.getTotalElements());
+        assertEquals(1, page.getContent().size());
+        assertEquals("edited/photo_edit.jpg", page.getContent()
+                .getFirst().path());
+    }
+
+    @Test
     void findAllMediaByParentIdMapsAllFields() {
         var parent = createDir("rich/");
         Image img = Image.builder()
@@ -276,11 +326,17 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
         createVideo(nested, "recursive/nested/nested-video.mov",
                 MediaFileStatus.VERIFYING);
 
+        var directPage = mediaRepository.findAllMediaByParentId(
+                root.getId(),
+                PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "path"))
+        );
         var page = mediaRepository.findAllMediaByParentIdRecursively(
                 root.getId(),
                 PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "path"))
         );
 
+        assertEquals(2, directPage.getTotalElements());
+        assertEquals(2, directPage.getContent().size());
         assertEquals(4, page.getTotalElements());
         assertEquals(4, page.getContent().size());
 

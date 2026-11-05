@@ -59,136 +59,72 @@ public class MediaQueryBuilder {
     private String mediaQuery() {
         var qryTemplate = """
             MATCH (d:Directory { id: $parentId })
-            CALL (d) {
-                %s
-            
-                UNION ALL
-                %s
-            }
-            RETURN path, version, fileSize,
-                   captureDateTime, captureInstant,
-                   rawCaptureDateTime, lastModified,
-                   gpsLatitude, gpsLongitude,
-                   cameraMaker, cameraModel,
-                   status, mediaType, format
+            %s
+            RETURN %s
             ORDER BY %s
             SKIP $skip LIMIT $limit
             """;
 
         return qryTemplate.formatted(
-                padLeft(4, matchImages()),
-                padLeft(4, matchVideos()),
+                mediaMatch(),
+                padLeft(4, mediaProjection()),
                 orderBy()
         );
     }
 
     private String mediaCountQuery() {
-        var relationship = directChildrenOnly
-                ? CONTAINS
-                : CONTAINS_RECURSIVE;
-
-        var queryTemplate = """
+        return """
             MATCH (d:Directory { id: $parentId })
-            CALL (d) {
-                MATCH (d)%s(i:Image)
-                %s
-                RETURN i.path AS path
-            
-                UNION ALL
-                MATCH (d)%s(v:Video)
-                %s
-                RETURN v.path AS path
-            }
-            RETURN count(path) AS total
-            """;
-
-        return queryTemplate.formatted(
-                relationship,
-                padLeft(4, filterImages()),
-
-                relationship,
-                padLeft(4, filterVideos())
-        );
+            %s
+            RETURN count(m) AS total
+            """.formatted(mediaMatch());
     }
 
-    private String matchImages() {
+    private String mediaMatch() {
         var relationship = directChildrenOnly
                 ? CONTAINS
                 : CONTAINS_RECURSIVE;
 
-        var matchTemplate = """
-            MATCH (d)%s(i:Image)
+        return """
+            MATCH (d)%s(m)
+            WHERE (m:Image OR m:Video)
             %s
-            RETURN
-                i.path               AS path,
-                i.version            AS version,
-                i.fileSize           AS fileSize,
-                i.captureDateTime    AS captureDateTime,
-                i.captureInstant     AS captureInstant,
-                i.rawCaptureDateTime AS rawCaptureDateTime,
-                i.lastModified       AS lastModified,
-                i.gpsLatitude        AS gpsLatitude,
-                i.gpsLongitude       AS gpsLongitude,
-                i.cameraMaker        AS cameraMaker,
-                i.cameraModel        AS cameraModel,
-                i.status             AS status,
-                i.format             AS format,
-                'IMAGE'              AS mediaType
-            """;
-
-        return matchTemplate.formatted(
-                relationship,
-                filterImages()
-        );
+            """.formatted(relationship, filterEdits());
     }
 
-    private String matchVideos() {
-        var relationship = directChildrenOnly
-                ? CONTAINS
-                : CONTAINS_RECURSIVE;
-
-        var matchTemplate = """
-            MATCH (d)%s(v:Video)
-            %s
-            RETURN
-                v.path               AS path,
-                v.version            AS version,
-                v.fileSize           AS fileSize,
-                v.captureDateTime    AS captureDateTime,
-                v.captureInstant     AS captureInstant,
-                v.rawCaptureDateTime AS rawCaptureDateTime,
-                v.lastModified       AS lastModified,
-                v.gpsLatitude        AS gpsLatitude,
-                v.gpsLongitude       AS gpsLongitude,
-                v.cameraMaker        AS cameraMaker,
-                v.cameraModel        AS cameraModel,
-                v.status             AS status,
-                v.format             AS format,
-                'VIDEO'              AS mediaType
-            """;
-
-        return matchTemplate.formatted(
-                relationship,
-                filterVideos()
-        );
-    }
-
-    private String filterImages() {
+    private String filterEdits() {
         if (includeOriginalVersions) return "";
 
         return """
-            WHERE NOT EXISTS {
-                MATCH (:Image)-[:EDITS]->(i)
-            }""";
+            AND (
+                (m:Image AND NOT EXISTS {
+                    MATCH (:Image)-[:EDITS]->(m)
+                })
+                OR (m:Video AND NOT EXISTS {
+                    MATCH (:Video)-[:EDITS]->(m)
+                })
+            )
+            """;
     }
 
-    private String filterVideos() {
-        if (includeOriginalVersions) return "";
-
+    // Image wins if invalid data assigns both media labels.
+    private String mediaProjection() {
         return """
-            WHERE NOT EXISTS {
-                MATCH (:Video)-[:EDITS]->(v)
-            }""";
+            m.path               AS path,
+            m.version            AS version,
+            m.fileSize           AS fileSize,
+            m.captureDateTime    AS captureDateTime,
+            m.captureInstant     AS captureInstant,
+            m.rawCaptureDateTime AS rawCaptureDateTime,
+            m.lastModified       AS lastModified,
+            m.gpsLatitude        AS gpsLatitude,
+            m.gpsLongitude       AS gpsLongitude,
+            m.cameraMaker        AS cameraMaker,
+            m.cameraModel        AS cameraModel,
+            m.status             AS status,
+            CASE WHEN m:Image THEN 'IMAGE' ELSE 'VIDEO' END AS mediaType,
+            m.format             AS format
+            """;
     }
 
     private String orderBy() {
