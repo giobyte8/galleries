@@ -32,3 +32,11 @@ Do 1, then 3(b) or 3(c) combined with 4 and 5. In practice that means a `:Media`
 • A `dirPath` prefix: the smaller change. Moving a directory means rewriting its descendants' `dirPath`.
 
 Neither of these is a pure Neo4j "tuning" fix. Both need scanner changes, a backfill migration, and updates to the integration tests.
+
+
+---
+
+1. Avoid two recursive traversals. The page query and count query each walk the full subtree. Change the query shape so Image and Video are found in one traversal, then filtered by label.
+2. Remove or precompute the `EDITS` anti-join. Store a boolean such as `isEditedOriginal` on media when linking versions, then filter on that property instead of running an existence subquery for every media node.
+3. Avoid scanning and sorting all media for every page. Materialize descendant-media membership, e.g. `(:Directory)-[:HAS_MEDIA]->(:Media)`, and query a one-hop relationship. Pair it with a shared `:Media` label and an index supporting the default sort.
+4. Reduce count cost. Cache or maintain an exact media count per directory/subtree. The endpoint would then not run a second recursive count query.
