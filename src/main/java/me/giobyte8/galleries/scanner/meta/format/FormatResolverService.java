@@ -12,7 +12,7 @@ import java.util.List;
 public class FormatResolverService {
     private final List<FormatDetector> detectors;
 
-    public FormatResolverService(
+    FormatResolverService(
             DrewFormatDetector drewFormatResolver,
             ExifToolFormatDetector exifToolFormatResolver
     ) {
