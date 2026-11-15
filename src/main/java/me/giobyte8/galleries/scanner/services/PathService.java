@@ -54,4 +54,14 @@ public class PathService {
 
         return Path.of(relFPath);
     }
+
+    /// Gets the file extension of a given path.
+    /// It uses file name only, content is never verified
+    public String getExtension(Path absPath) {
+        String sPath = absPath.toString();
+
+        return sPath
+                .substring(sPath.lastIndexOf(".") + 1)
+                .toLowerCase();
+    }
 }
