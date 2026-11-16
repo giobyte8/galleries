@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.format;
+package me.giobyte8.galleries.scanner.metadata.format;
 
 import com.drew.imaging.FileType;
 import com.drew.imaging.FileTypeDetector;
@@ -11,7 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 @Service
-class DrewFormatDetector implements FormatDetector {
+public class DrewFormatDetector implements FormatDetector {
 
     @Override
     public MediaFormat forPath(Path absPath) throws IOException {

@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.format;
+package me.giobyte8.galleries.scanner.metadata.format;
 
 import lombok.RequiredArgsConstructor;
 import me.giobyte8.galleries.models.MediaFormat;
@@ -11,7 +11,7 @@ import java.nio.file.Path;
 
 @Service
 @RequiredArgsConstructor
-class ExifToolFormatDetector implements FormatDetector {
+public class ExifToolFormatDetector implements FormatDetector {
     private final ExifToolService exifToolSvc;
     private final PathService pathService;
 

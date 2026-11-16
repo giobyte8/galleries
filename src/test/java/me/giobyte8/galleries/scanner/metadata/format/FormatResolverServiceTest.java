@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.format;
+package me.giobyte8.galleries.scanner.metadata.format;
 
 import me.giobyte8.galleries.models.MediaFormat;
 import org.junit.jupiter.api.Test;
@@ -7,10 +7,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class FormatResolverServiceTest {
 

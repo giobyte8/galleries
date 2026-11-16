@@ -4,12 +4,11 @@ import com.drew.imaging.ImageMetadataReader;
 import com.drew.imaging.ImageProcessingException;
 import com.drew.metadata.Metadata;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.scanner.dto.MFMetadata;
 import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
 import me.giobyte8.galleries.scanner.exceptions.UnsupportedMediaFileException;
-import me.giobyte8.galleries.scanner.metadata.format.MediaFormatResolver;
+import me.giobyte8.galleries.scanner.metadata.format.FormatResolverService;
 import me.giobyte8.galleries.scanner.metadata.reader.ImageMetaReader;
 import me.giobyte8.galleries.scanner.metadata.reader.Mp4ExifToolMetaReader;
 import me.giobyte8.galleries.scanner.metadata.reader.QuickTimeMetaReader;
@@ -27,10 +26,10 @@ import java.nio.file.Path;
 
 /// Retrieves metadata from image and video media files
 @Component
-@Slf4j
 @RequiredArgsConstructor
 public class LFSMediaMetaExtractor implements MediaMetaExtractor {
-    private final MediaFormatResolver formatResolver;
+    private final FormatResolverService formatResolverSvc;
+
     private final ObjectMapper jMapper;
     private final MetricsService metricsSvc;
     private final DateTimeParsersChain datetimeParsers;
@@ -41,7 +40,7 @@ public class LFSMediaMetaExtractor implements MediaMetaExtractor {
         String mediaType = null;
 
         try (var fIs = new BufferedInputStream(Files.newInputStream(absPath))) {
-            MediaFormat format = formatResolver.forPath(absPath);
+            MediaFormat format = formatResolverSvc.forPath(absPath);
             mediaType = mediaTypeFor(format);
 
             switch (format) {

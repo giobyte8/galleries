@@ -1,8 +1,13 @@
 package me.giobyte8.galleries.scanner.metadata;
 
+import me.giobyte8.galleries.scanner.config.properties.ScannerProps;
 import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
-import me.giobyte8.galleries.scanner.metadata.format.MediaFormatResolver;
+import me.giobyte8.galleries.scanner.meta.services.ExifToolService;
+import me.giobyte8.galleries.scanner.metadata.format.DrewFormatDetector;
+import me.giobyte8.galleries.scanner.metadata.format.ExifToolFormatDetector;
+import me.giobyte8.galleries.scanner.metadata.format.FormatResolverService;
 import me.giobyte8.galleries.scanner.metrics.MetricsService;
+import me.giobyte8.galleries.scanner.services.PathService;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,8 +30,23 @@ public class TroubleshootMetaExtractorTests {
     @Spy
     private ObjectMapper jMapper = new ObjectMapper();
 
+    @Mock
+    private ScannerProps mScannerProps;
+
     @Spy
-    private MediaFormatResolver formatResolver = new MediaFormatResolver(jMapper);
+    private ExifToolService etService = new ExifToolService(jMapper);
+
+    @Spy
+    private PathService pathService = new PathService(mScannerProps);
+
+    @Spy
+    private DrewFormatDetector drewFormatDetector = new DrewFormatDetector();
+
+    @Spy
+    private ExifToolFormatDetector etFormatDetector = new ExifToolFormatDetector(etService, pathService);
+
+    @Spy
+    private FormatResolverService formatResolverSvc = new FormatResolverService(drewFormatDetector, etFormatDetector);
 
     @Mock
     private MetricsService metricsSvc;

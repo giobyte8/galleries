@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.format;
+package me.giobyte8.galleries.scanner.metadata.format;
 
 import me.giobyte8.galleries.models.MediaFormat;
 import org.junit.jupiter.params.ParameterizedTest;

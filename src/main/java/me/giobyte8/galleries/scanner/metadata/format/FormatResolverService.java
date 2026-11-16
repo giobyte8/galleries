@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.format;
+package me.giobyte8.galleries.scanner.metadata.format;
 
 import lombok.extern.slf4j.Slf4j;
 import me.giobyte8.galleries.models.MediaFormat;
@@ -12,7 +12,7 @@ import java.util.List;
 public class FormatResolverService {
     private final List<FormatDetector> detectors;
 
-    FormatResolverService(
+    public FormatResolverService(
             DrewFormatDetector drewFormatResolver,
             ExifToolFormatDetector exifToolFormatResolver
     ) {
