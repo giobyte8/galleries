@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.metadata.reader;
+package me.giobyte8.galleries.scanner.metadata.reader.accessor;
 
 import com.drew.metadata.Metadata;
 import com.drew.metadata.MetadataException;
@@ -8,17 +8,18 @@ import lombok.extern.slf4j.Slf4j;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.scanner.metadata.dto.GpsCoordinates;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
+import me.giobyte8.galleries.scanner.metadata.reader.TimeUtils;
 
 import java.util.Objects;
 import java.util.Optional;
 
 import static com.drew.metadata.mp4.Mp4Directory.TAG_CREATION_TIME;
 
-@SuppressWarnings("unused")
-@Slf4j
 @RequiredArgsConstructor
-public class Mp4MetaReader implements MetaReader {
-    private final Metadata metadata;
+@Slf4j
+public class Mp4DrewAccessor implements AccessorAdapter {
+    private final MediaFormat format;
+    private final Metadata drewMetadata;
 
     @Override
     public Optional<String> cameraMaker() {
@@ -32,7 +33,7 @@ public class Mp4MetaReader implements MetaReader {
 
     @Override
     public Optional<GpsCoordinates> coordinates() {
-        return metadata.getDirectoriesOfType(Mp4Directory.class)
+        return drewMetadata.getDirectoriesOfType(Mp4Directory.class)
                 .stream()
 
                 // Directory should contain both LAT and LON
@@ -63,7 +64,7 @@ public class Mp4MetaReader implements MetaReader {
 
     @Override
     public Optional<MediaDateTime> captureDateTime() {
-        return metadata.getDirectoriesOfType(Mp4Directory.class)
+        return drewMetadata.getDirectoriesOfType(Mp4Directory.class)
                 .stream()
                 .filter(dir -> dir.containsTag(TAG_CREATION_TIME))
                 .map(dir -> {
@@ -97,6 +98,6 @@ public class Mp4MetaReader implements MetaReader {
 
     @Override
     public MediaFormat mediaFormat() {
-        return MediaFormat.Mp4;
+        return format;
     }
 }

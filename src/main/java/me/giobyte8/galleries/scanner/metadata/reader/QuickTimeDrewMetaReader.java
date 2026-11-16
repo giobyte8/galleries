@@ -1,10 +1,10 @@
-package me.giobyte8.galleries.scanner.meta.reader;
+package me.giobyte8.galleries.scanner.metadata.reader;
 
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.metadata.Metadata;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.scanner.dto.MFMetadata;
-import me.giobyte8.galleries.scanner.meta.reader.accessor.QuickTimeDrewAccessor;
+import me.giobyte8.galleries.scanner.metadata.reader.accessor.QuickTimeDrewAccessor;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedInputStream;

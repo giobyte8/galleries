@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.metadata.reader;
+package me.giobyte8.galleries.scanner.metadata.reader.accessor;
 
 import com.drew.metadata.Metadata;
 import com.drew.metadata.mov.metadata.QuickTimeMetadataDirectory;
@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.scanner.metadata.dto.GpsCoordinates;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
+import me.giobyte8.galleries.scanner.metadata.reader.TimeUtils;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -14,14 +15,15 @@ import java.util.Optional;
 import static com.drew.metadata.mov.metadata.QuickTimeMetadataDirectory.TAG_CREATION_DATE;
 import static com.drew.metadata.mov.metadata.QuickTimeMetadataDirectory.TAG_LOCATION_ISO6709;
 
-@Slf4j
 @RequiredArgsConstructor
-public class QuickTimeMetaReader implements MetaReader {
-    private final Metadata metadata;
+@Slf4j
+public class QuickTimeDrewAccessor implements AccessorAdapter {
+    private final MediaFormat format;
+    private final Metadata drewMetadata;
 
     @Override
     public Optional<String> cameraMaker() {
-        return metadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
+        return drewMetadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
                 .stream()
                 .filter(d -> d.containsTag(
                         QuickTimeMetadataDirectory.TAG_MAKE)
@@ -35,7 +37,7 @@ public class QuickTimeMetaReader implements MetaReader {
 
     @Override
     public Optional<String> cameraModel() {
-        return metadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
+        return drewMetadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
                 .stream()
                 .filter(d -> d.containsTag(
                         QuickTimeMetadataDirectory.TAG_MODEL)
@@ -49,7 +51,7 @@ public class QuickTimeMetaReader implements MetaReader {
 
     @Override
     public Optional<GpsCoordinates> coordinates() {
-        return metadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
+        return drewMetadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
                 .stream()
                 .filter(d -> d.containsTag(TAG_LOCATION_ISO6709))
                 .map(dir -> {
@@ -86,7 +88,7 @@ public class QuickTimeMetaReader implements MetaReader {
 
     @Override
     public Optional<MediaDateTime> captureDateTime() {
-        return metadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
+        return drewMetadata.getDirectoriesOfType(QuickTimeMetadataDirectory.class)
                 .stream()
                 .filter(dir -> dir.containsTag(TAG_CREATION_DATE))
                 .map(dir -> {
@@ -126,6 +128,6 @@ public class QuickTimeMetaReader implements MetaReader {
 
     @Override
     public MediaFormat mediaFormat() {
-        return MediaFormat.QuickTime;
+        return format;
     }
 }

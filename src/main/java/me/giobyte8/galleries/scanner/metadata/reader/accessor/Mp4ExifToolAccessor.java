@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.reader.accessor;
+package me.giobyte8.galleries.scanner.metadata.reader.accessor;
 
 import lombok.RequiredArgsConstructor;
 import me.giobyte8.galleries.models.MediaFormat;

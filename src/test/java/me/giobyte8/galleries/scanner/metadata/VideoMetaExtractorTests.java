@@ -2,6 +2,9 @@ package me.giobyte8.galleries.scanner.metadata;
 
 import me.giobyte8.galleries.scanner.config.properties.ScannerProps;
 import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
+import me.giobyte8.galleries.scanner.metadata.reader.ImgDrewMetaReader;
+import me.giobyte8.galleries.scanner.metadata.reader.Mp4ExifToolMetaReader;
+import me.giobyte8.galleries.scanner.metadata.reader.QuickTimeDrewMetaReader;
 import me.giobyte8.galleries.scanner.metadata.services.ExifToolService;
 import me.giobyte8.galleries.scanner.metadata.format.DrewFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.ExifToolFormatDetector;
@@ -17,7 +20,6 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -53,6 +55,15 @@ public class VideoMetaExtractorTests {
     @Spy
     private final DateTimeParsersChain datetimeParsers = DateTimeParsersChain.defaultChain();
 
+    @Spy
+    private ImgDrewMetaReader imgDrewMetaReader = new ImgDrewMetaReader(datetimeParsers);
+
+    @Spy
+    private Mp4ExifToolMetaReader mp4ExifToolMetaReader = new Mp4ExifToolMetaReader(etService, datetimeParsers);
+
+    @Spy
+    private QuickTimeDrewMetaReader quickTimeDrewMetaReader = new QuickTimeDrewMetaReader();
+
     @InjectMocks
     private LFSMediaMetaExtractor metaExtractor;
 
@@ -62,7 +73,7 @@ public class VideoMetaExtractorTests {
     );
 
     @Test
-    void movMediaFile() throws IOException, MediaProcessingException {
+    void movMediaFile() throws MediaProcessingException {
         var path = pathFor("10 lake_hdr.mov");
         var meta = metaExtractor.extract(path);
 
@@ -76,7 +87,7 @@ public class VideoMetaExtractorTests {
     }
 
     @Test
-    void mp4MediaFile_NoMetadata() throws IOException, MediaProcessingException {
+    void mp4MediaFile_NoMetadata() throws MediaProcessingException {
         var path = pathFor("11 whatsapp.mp4");
         var meta = metaExtractor.extract(path);
 
@@ -93,7 +104,7 @@ public class VideoMetaExtractorTests {
     }
 
     @Test
-    void mp4MediaFile_UTCNextDay() throws IOException, MediaProcessingException {
+    void mp4MediaFile_UTCNextDay() throws MediaProcessingException {
         var path = pathFor("lake_20231006_182745.mp4");
         var meta = metaExtractor.extract(path);
 
@@ -117,7 +128,7 @@ public class VideoMetaExtractorTests {
     }
 
     @Test
-    void mp4MediaFile() throws IOException, MediaProcessingException {
+    void mp4MediaFile() throws MediaProcessingException {
         var path = pathFor("pour_edit_20230619_122200_1.mp4");
         var meta = metaExtractor.extract(path);
 
@@ -147,7 +158,7 @@ public class VideoMetaExtractorTests {
      * Set the video file name to `path` and debug.
      */
     @Test
-    void m4vMediaFile() throws IOException, MediaProcessingException {
+    void m4vMediaFile() throws MediaProcessingException {
         var path = pathFor("lake_20231006_182745.mp4");
         var meta = metaExtractor.extract(path);
 

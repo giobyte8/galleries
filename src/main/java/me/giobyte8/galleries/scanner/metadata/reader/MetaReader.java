@@ -2,46 +2,14 @@ package me.giobyte8.galleries.scanner.metadata.reader;
 
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.scanner.dto.MFMetadata;
-import me.giobyte8.galleries.scanner.metadata.dto.GpsCoordinates;
-import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
 
-import java.math.BigDecimal;
-import java.util.Optional;
+import java.nio.file.Path;
 
-public interface MetaReader {
+interface MetaReader {
 
-    Optional<String> cameraMaker();
-
-    Optional<String> cameraModel();
-
-    Optional<GpsCoordinates> coordinates();
-
-    Optional<MediaDateTime> captureDateTime();
-
-    MediaFormat mediaFormat();
-
-    default MFMetadata read() {
-        var mfMetaBuilder = MFMetadata.builder();
-
-        this.coordinates().ifPresent(coordinates -> {
-            BigDecimal lat = BigDecimal.valueOf(coordinates.latitude());
-            BigDecimal lon = BigDecimal.valueOf(coordinates.longitude());
-
-            mfMetaBuilder
-                    .gpsLatitude(lat)
-                    .gpsLongitude(lon);
-        });
-
-        this.cameraMaker().ifPresent(mfMetaBuilder::camMaker);
-        this.cameraModel().ifPresent(mfMetaBuilder::camModel);
-
-        this.captureDateTime().ifPresent(mDateTime -> {
-            mfMetaBuilder.rawCaptureDateTime(mDateTime.raw());
-            mfMetaBuilder.captureDateTime(mDateTime.datetime());
-        });
-
-        mfMetaBuilder.format(mediaFormat());
-
-        return mfMetaBuilder.build();
-    }
+    /// Reads media file metadata for given absolute path.
+    ///
+    /// The format is provided by invoker, since invoker needs to resolve
+    /// media format to decide wich reader implementation to use.
+    MFMetadata read(Path absPath, MediaFormat format) throws Exception;
 }

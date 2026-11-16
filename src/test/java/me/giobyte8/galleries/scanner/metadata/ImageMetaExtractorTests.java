@@ -2,6 +2,9 @@ package me.giobyte8.galleries.scanner.metadata;
 
 import me.giobyte8.galleries.scanner.config.properties.ScannerProps;
 import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
+import me.giobyte8.galleries.scanner.metadata.reader.ImgDrewMetaReader;
+import me.giobyte8.galleries.scanner.metadata.reader.Mp4ExifToolMetaReader;
+import me.giobyte8.galleries.scanner.metadata.reader.QuickTimeDrewMetaReader;
 import me.giobyte8.galleries.scanner.metadata.services.ExifToolService;
 import me.giobyte8.galleries.scanner.metadata.format.DrewFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.ExifToolFormatDetector;
@@ -17,7 +20,6 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -54,6 +56,15 @@ class ImageMetaExtractorTests {
     @Spy
     private DateTimeParsersChain parsersChain = DateTimeParsersChain.defaultChain();
 
+    @Spy
+    private ImgDrewMetaReader imgDrewMetaReader = new ImgDrewMetaReader(parsersChain);
+
+    @Spy
+    private Mp4ExifToolMetaReader mp4ExifToolMetaReader = new Mp4ExifToolMetaReader(etService, parsersChain);
+
+    @Spy
+    private QuickTimeDrewMetaReader quickTimeDrewMetaReader = new QuickTimeDrewMetaReader();
+
     @InjectMocks
     private LFSMediaMetaExtractor mExtractor;
 
@@ -66,12 +77,12 @@ class ImageMetaExtractorTests {
     void invalidFile() {
         Path mfAbsPath = pathFor("invalidFile.jpg");
         assertThatThrownBy(() -> mExtractor.extract(mfAbsPath))
-                .isInstanceOf(IOException.class);
+                .isInstanceOf(MediaProcessingException.class);
     }
 
     @Test
     void jpegMetadata()
-            throws IOException, MediaProcessingException {
+            throws MediaProcessingException {
         var absPath = pathFor("20220612_133112.jpg");
         var meta = mExtractor.extract(absPath);
 
@@ -89,7 +100,7 @@ class ImageMetaExtractorTests {
     }
 
     @Test
-    void heicMetadata() throws IOException, MediaProcessingException {
+    void heicMetadata() throws MediaProcessingException {
         Path absPath = pathFor(
                 Path.of("cameras", "iPhone").toString(),
                 "2025-03-01T204437_IMG_0121.heic"
@@ -116,7 +127,7 @@ class ImageMetaExtractorTests {
     }
 
     @Test
-    void heicInJpgExtension() throws IOException, MediaProcessingException {
+    void heicInJpgExtension() throws MediaProcessingException {
         Path absPath = pathFor(
                 Path.of("cameras", "iPhone").toString(),
                 "2025-03-01T204801_IMG_0122_edit.jpg"
@@ -143,7 +154,7 @@ class ImageMetaExtractorTests {
     }
 
     @Test
-    void pngMetadata() throws IOException, MediaProcessingException {
+    void pngMetadata() throws MediaProcessingException {
         Path absPath = pathFor("2025-07-31T132949_IMG_1136.png");
         var meta = mExtractor.extract(absPath);
 
@@ -151,7 +162,7 @@ class ImageMetaExtractorTests {
     }
 
     @Test
-    void webPMetadata() throws IOException, MediaProcessingException {
+    void webPMetadata() throws MediaProcessingException {
         Path absPath = pathFor("flower.webp");
         var meta = mExtractor.extract(absPath);
 

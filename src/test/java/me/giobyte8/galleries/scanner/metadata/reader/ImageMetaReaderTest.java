@@ -4,6 +4,7 @@ import com.drew.metadata.Metadata;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.drew.metadata.exif.GpsDirectory;
 import me.giobyte8.galleries.models.MediaFormat;
+import me.giobyte8.galleries.scanner.metadata.reader.accessor.ImgDrewAccessor;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
 import org.junit.jupiter.api.Test;
@@ -225,7 +226,7 @@ class ImageMetaReaderTest {
         when(meta.getDirectoriesOfType(GpsDirectory.class))
                 .thenReturn(List.of());
 
-        var datetimeOpt = new ImageMetaReader(PARSERS, MediaFormat.Jpeg, meta).captureDateTime();
+        var datetimeOpt = new ImgDrewAccessor(MediaFormat.Jpeg, meta, PARSERS).captureDateTime();
         assertTrue(datetimeOpt.isPresent());
 
         MediaDateTime mediaDateTime = datetimeOpt.get();

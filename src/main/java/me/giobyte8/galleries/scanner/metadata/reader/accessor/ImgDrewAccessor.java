@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.reader.accessor;
+package me.giobyte8.galleries.scanner.metadata.reader.accessor;
 
 import com.drew.metadata.Metadata;
 import com.drew.metadata.exif.ExifIFD0Directory;
