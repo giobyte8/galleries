@@ -4,7 +4,7 @@ import me.giobyte8.galleries.models.MediaFormat;
 
 import java.nio.file.Path;
 
-public interface FormatDetector {
+interface FormatDetector {
 
     MediaFormat forPath(Path absPath) throws Exception;
 }
