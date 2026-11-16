@@ -1,7 +1,7 @@
 package me.giobyte8.galleries.scanner.metadata.format;
 
 import me.giobyte8.galleries.models.MediaFormat;
-import me.giobyte8.galleries.scanner.meta.services.ExifToolService;
+import me.giobyte8.galleries.scanner.metadata.services.ExifToolService;
 import me.giobyte8.galleries.scanner.services.PathService;
 import org.junit.jupiter.api.Test;
 

@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.scanner.dto.MFMetadata;
 import me.giobyte8.galleries.scanner.meta.reader.accessor.Mp4ExifToolAccessor;
-import me.giobyte8.galleries.scanner.meta.services.ExifToolService;
+import me.giobyte8.galleries.scanner.metadata.services.ExifToolService;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
 import org.springframework.stereotype.Component;
 

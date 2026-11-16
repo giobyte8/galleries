@@ -2,7 +2,7 @@ package me.giobyte8.galleries.scanner.metadata;
 
 import me.giobyte8.galleries.scanner.config.properties.ScannerProps;
 import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
-import me.giobyte8.galleries.scanner.meta.services.ExifToolService;
+import me.giobyte8.galleries.scanner.metadata.services.ExifToolService;
 import me.giobyte8.galleries.scanner.metadata.format.DrewFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.ExifToolFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.FormatResolverService;

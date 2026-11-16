@@ -1,4 +1,4 @@
-package me.giobyte8.galleries.scanner.meta.services;
+package me.giobyte8.galleries.scanner.metadata.services;
 
 import lombok.RequiredArgsConstructor;
 import me.giobyte8.galleries.scanner.metadata.dto.ExifToolMetadata;
