@@ -33,3 +33,4 @@ from such kind of files. Do you think it is a good task for an LLM?
 
 - Support for video files
 - Enable support for already scanned files (Update metadata on rescans)
+- Handle edited versions of files (jpeg and jpg extension). See iPhone 2025 12 images
