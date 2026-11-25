@@ -2,6 +2,7 @@ package me.giobyte8.galleries.dto;
 
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.persistence.models.MediaFileStatus;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 
 import java.time.Instant;
 import java.time.ZonedDateTime;
@@ -13,6 +14,7 @@ public record MediaItemDto(
         ZonedDateTime captureDateTime,
         Instant captureInstant,
         String rawCaptureDateTime,
+        CaptureDateTimeSource captureDateTimeSource,
         Instant lastModified,
         Double gpsLatitude,
         Double gpsLongitude,

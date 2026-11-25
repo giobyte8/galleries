@@ -6,6 +6,7 @@ import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.drew.metadata.exif.GpsDirectory;
 import lombok.RequiredArgsConstructor;
 import me.giobyte8.galleries.models.MediaFormat;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import me.giobyte8.galleries.scanner.metadata.dto.GpsCoordinates;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
@@ -20,6 +21,7 @@ import static com.drew.metadata.exif.ExifDirectoryBase.*;
 public class ImgDrewAccessor implements AccessorAdapter {
     private final MediaFormat format;
     private final Metadata drewMetadata;
+    private final String fileName;
 
     private final DateTimeParsersChain dateTimeParsingSvc;
 
@@ -58,7 +60,8 @@ public class ImgDrewAccessor implements AccessorAdapter {
     public Optional<MediaDateTime> captureDateTime() {
         return captureDateTimeFromExifOriginal()
                 .or(this::captureDateTimeFromExifDigitized)
-                .or(this::captureDateTimeFromExifDateTime);
+                .or(this::captureDateTimeFromExifDateTime)
+                .or(this::captureDateTimeFromFilename);
     }
 
     @Override
@@ -72,9 +75,10 @@ public class ImgDrewAccessor implements AccessorAdapter {
                 .filter(dir -> dir.containsTag(TAG_DATETIME_ORIGINAL))
                 .map(dir -> parseCaptureDateTime(
                         dir.getString(TAG_DATETIME_ORIGINAL),
-                        dir.getString(TAG_TIME_ZONE_ORIGINAL)
+                        dir.getString(TAG_TIME_ZONE_ORIGINAL),
+                        CaptureDateTimeSource.EXIF
                 ))
-                .filter(Objects::nonNull)
+                .flatMap(Optional::stream)
                 .findFirst();
     }
 
@@ -84,9 +88,10 @@ public class ImgDrewAccessor implements AccessorAdapter {
                 .filter(dir -> dir.containsTag(TAG_DATETIME_DIGITIZED))
                 .map(dir -> parseCaptureDateTime(
                         dir.getString(TAG_DATETIME_DIGITIZED),
-                        dir.getString(TAG_TIME_ZONE_ORIGINAL)
+                        dir.getString(TAG_TIME_ZONE_ORIGINAL),
+                        CaptureDateTimeSource.EXIF
                 ))
-                .filter(Objects::nonNull)
+                .flatMap(Optional::stream)
                 .findFirst();
     }
 
@@ -96,17 +101,27 @@ public class ImgDrewAccessor implements AccessorAdapter {
                 .filter(dir -> dir.containsTag(TAG_DATETIME))
                 .map(dir -> parseCaptureDateTime(
                         dir.getString(TAG_DATETIME),
-                        dir.getString(TAG_TIME_ZONE_ORIGINAL)
+                        dir.getString(TAG_TIME_ZONE_ORIGINAL),
+                        CaptureDateTimeSource.EXIF
                 ))
-                .filter(Objects::nonNull)
+                .flatMap(Optional::stream)
                 .findFirst();
     }
 
-    private MediaDateTime parseCaptureDateTime(
+    private Optional<MediaDateTime> captureDateTimeFromFilename() {
+        return parseCaptureDateTime(
+                fileName,
+                null,
+                CaptureDateTimeSource.FILENAME
+        );
+    }
+
+    private Optional<MediaDateTime> parseCaptureDateTime(
             String rawCaptureDate,
-            String tzOffset
+            String tzOffset,
+            CaptureDateTimeSource source
     ) {
-        if (!StringUtils.hasText(rawCaptureDate)) return null;
+        if (!StringUtils.hasText(rawCaptureDate)) return Optional.empty();
 
         var dateTime = dateTimeParsingSvc
                 .parse(
@@ -116,9 +131,12 @@ public class ImgDrewAccessor implements AccessorAdapter {
                 )
                 .orElse(null);
 
-        return MediaDateTime.builder()
+        if (dateTime == null) return Optional.empty();
+
+        return Optional.of(MediaDateTime.builder()
                 .raw(rawCaptureDate)
                 .datetime(dateTime)
-                .build();
+                .source(source)
+                .build());
     }
 }

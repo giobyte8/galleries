@@ -1,11 +1,13 @@
 package me.giobyte8.galleries.scanner.metadata.reader;
 
 import com.drew.metadata.Metadata;
+import com.drew.metadata.exif.ExifIFD0Directory;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.drew.metadata.exif.GpsDirectory;
 import me.giobyte8.galleries.models.MediaFormat;
-import me.giobyte8.galleries.scanner.metadata.reader.accessor.ImgDrewAccessor;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
+import me.giobyte8.galleries.scanner.metadata.reader.accessor.ImgDrewAccessor;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +18,8 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 import static com.drew.metadata.exif.ExifDirectoryBase.TAG_DATETIME_ORIGINAL;
+import static com.drew.metadata.exif.ExifDirectoryBase
+        .TAG_DATETIME_DIGITIZED;
 import static com.drew.metadata.exif.ExifDirectoryBase.TAG_TIME_ZONE_ORIGINAL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -189,7 +193,11 @@ class ImageMetaReaderTest {
     @Test
     void captureDateTimeReturnsEmptyForSentinel() {
         var rawCaptureDate = "0000:00:00 00:00:00";
-        var captureDate = assertCaptureDateTime(rawCaptureDate, null);
+        var captureDate = assertCaptureDateTime(
+                rawCaptureDate,
+                null,
+                "20230703_093306.png"
+        );
 
         assertEquals(0, captureDate.getYear());
         assertEquals(1, captureDate.getMonthValue());
@@ -198,6 +206,83 @@ class ImageMetaReaderTest {
         assertEquals(0, captureDate.getMinute());
         assertEquals(0, captureDate.getSecond());
         assertEquals(ZoneOffset.UTC, captureDate.getOffset());
+    }
+
+    @Test
+    void captureDateTimeContinuesToNextExifCandidateWhenOriginalIsInvalid() {
+        var meta = mock(Metadata.class);
+        var exifDir = mockDatetimeOriginal("not a datetime", null);
+        when(exifDir.containsTag(TAG_DATETIME_DIGITIZED)).thenReturn(true);
+        when(exifDir.getString(TAG_DATETIME_DIGITIZED))
+                .thenReturn("2024:03:15 10:30:00");
+        when(meta.getDirectoriesOfType(ExifSubIFDDirectory.class))
+                .thenReturn(List.of(exifDir));
+        when(meta.getDirectoriesOfType(GpsDirectory.class))
+                .thenReturn(List.of());
+
+        var result = new ImgDrewAccessor(
+                MediaFormat.Jpeg,
+                meta,
+                "20230703_093306.png",
+                PARSERS
+        ).captureDateTime().orElseThrow();
+
+        assertEquals("2024:03:15 10:30:00", result.raw());
+        assertEquals(CaptureDateTimeSource.EXIF, result.source());
+        assertEquals(2024, result.datetime().getYear());
+        assertEquals(3, result.datetime().getMonthValue());
+        assertEquals(15, result.datetime().getDayOfMonth());
+    }
+
+    @Test
+    void captureDateTimeFallsBackToFilenameWhenExifCannotBeParsed() {
+        var meta = mock(Metadata.class);
+        var exifDir = mockDatetimeOriginal("not a datetime", null);
+        when(meta.getDirectoriesOfType(ExifSubIFDDirectory.class))
+                .thenReturn(List.of(exifDir));
+        when(meta.getDirectoriesOfType(ExifIFD0Directory.class))
+                .thenReturn(List.of());
+        when(meta.getDirectoriesOfType(GpsDirectory.class))
+                .thenReturn(List.of());
+
+        var filename = "Screenshot_20241130_213529_sysui.png";
+        var result = new ImgDrewAccessor(
+                MediaFormat.Png,
+                meta,
+                filename,
+                PARSERS
+        ).mfMetadata();
+
+        assertEquals(filename, result.getRawCaptureDateTime());
+        assertEquals(
+                CaptureDateTimeSource.FILENAME,
+                result.getCaptureDateTimeSource()
+        );
+        assertEquals(2024, result.getCaptureDateTime().getYear());
+        assertEquals(11, result.getCaptureDateTime().getMonthValue());
+        assertEquals(30, result.getCaptureDateTime().getDayOfMonth());
+        assertEquals(21, result.getCaptureDateTime().getHour());
+        assertEquals(35, result.getCaptureDateTime().getMinute());
+        assertEquals(29, result.getCaptureDateTime().getSecond());
+    }
+
+    @Test
+    void captureDateTimeDoesNotReturnRawValueWhenNothingCanBeParsed() {
+        var meta = mock(Metadata.class);
+        var exifDir = mockDatetimeOriginal("not a datetime", null);
+        when(meta.getDirectoriesOfType(ExifSubIFDDirectory.class))
+                .thenReturn(List.of(exifDir));
+        when(meta.getDirectoriesOfType(GpsDirectory.class))
+                .thenReturn(List.of());
+
+        var result = new ImgDrewAccessor(
+                MediaFormat.Png,
+                meta,
+                "Hiking group 1.jpeg",
+                PARSERS
+        ).captureDateTime();
+
+        assertTrue(result.isEmpty());
     }
 
     @Test
@@ -219,6 +304,18 @@ class ImageMetaReaderTest {
             String rawCaptureDate,
             String timeZoneOriginal
     ) {
+        return assertCaptureDateTime(
+                rawCaptureDate,
+                timeZoneOriginal,
+                "image.jpg"
+        );
+    }
+
+    private ZonedDateTime assertCaptureDateTime(
+            String rawCaptureDate,
+            String timeZoneOriginal,
+            String fileName
+    ) {
         var meta = mock(Metadata.class);
         var exifDir = mockDatetimeOriginal(rawCaptureDate, timeZoneOriginal);
         when(meta.getDirectoriesOfType(ExifSubIFDDirectory.class))
@@ -226,11 +323,17 @@ class ImageMetaReaderTest {
         when(meta.getDirectoriesOfType(GpsDirectory.class))
                 .thenReturn(List.of());
 
-        var datetimeOpt = new ImgDrewAccessor(MediaFormat.Jpeg, meta, PARSERS).captureDateTime();
+        var datetimeOpt = new ImgDrewAccessor(
+                MediaFormat.Jpeg,
+                meta,
+                fileName,
+                PARSERS
+        ).captureDateTime();
         assertTrue(datetimeOpt.isPresent());
 
         MediaDateTime mediaDateTime = datetimeOpt.get();
         assertEquals(rawCaptureDate, mediaDateTime.raw());
+        assertEquals(CaptureDateTimeSource.EXIF, mediaDateTime.source());
 
         return mediaDateTime.datetime();
     }

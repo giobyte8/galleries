@@ -6,6 +6,7 @@ import me.giobyte8.galleries.persistence.models.Directory;
 import me.giobyte8.galleries.persistence.models.Image;
 import me.giobyte8.galleries.persistence.models.MediaFileStatus;
 import me.giobyte8.galleries.scanner.BaseIntegrationTest;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import org.neo4j.driver.Driver;
 import org.neo4j.driver.Session;
 import org.junit.jupiter.api.Test;
@@ -72,6 +73,7 @@ public class ImageRepositoryTests extends BaseIntegrationTest {
                 .captureDateTime(TEST_CAPTURE_DATE_TIME)
                 .captureInstant(TEST_CAPTURE_INSTANT)
                 .rawCaptureDateTime(TEST_RAW_CAPTURE_DATE_TIME)
+                .captureDateTimeSource(CaptureDateTimeSource.FILENAME)
                 .gpsLatitude(1d)
                 .gpsLongitude(10d)
                 .cameraMaker("Samsung")
@@ -94,6 +96,19 @@ public class ImageRepositoryTests extends BaseIntegrationTest {
         assertEquals(
                 TEST_RAW_CAPTURE_DATE_TIME,
                 dbImgOpt.orElseThrow().getRawCaptureDateTime()
+        );
+        assertEquals(
+                CaptureDateTimeSource.FILENAME,
+                dbImgOpt.orElseThrow().getCaptureDateTimeSource()
+        );
+
+        img.setCaptureDateTimeSource(CaptureDateTimeSource.EXIF);
+        imgRepository.saveAsChild(parent, img);
+        assertEquals(
+                CaptureDateTimeSource.EXIF,
+                imgRepository.findByPath(img.getPath())
+                        .orElseThrow()
+                        .getCaptureDateTimeSource()
         );
 
         // Assert image was added to parent dir
@@ -150,6 +165,7 @@ public class ImageRepositoryTests extends BaseIntegrationTest {
         assertNull(dbImg.getCaptureDateTime());
         assertNull(dbImg.getCaptureInstant());
         assertNull(dbImg.getRawCaptureDateTime());
+        assertNull(dbImg.getCaptureDateTimeSource());
     }
 
     @Test

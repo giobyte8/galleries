@@ -40,6 +40,7 @@ interface AccessorAdapter {
         this.captureDateTime().ifPresent(mDateTime -> {
             mfMetaBuilder.rawCaptureDateTime(mDateTime.raw());
             mfMetaBuilder.captureDateTime(mDateTime.datetime());
+            mfMetaBuilder.captureDateTimeSource(mDateTime.source());
         });
 
         mfMetaBuilder.format(mediaFormat());

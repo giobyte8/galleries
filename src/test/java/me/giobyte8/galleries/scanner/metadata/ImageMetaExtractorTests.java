@@ -5,11 +5,12 @@ import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
 import me.giobyte8.galleries.scanner.metadata.reader.ImgDrewMetaReader;
 import me.giobyte8.galleries.scanner.metadata.reader.Mp4ExifToolMetaReader;
 import me.giobyte8.galleries.scanner.metadata.reader.QuickTimeDrewMetaReader;
-import me.giobyte8.galleries.scanner.metadata.services.ExifToolService;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import me.giobyte8.galleries.scanner.metadata.format.DrewFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.ExifToolFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.FormatResolverService;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
+import me.giobyte8.galleries.scanner.metadata.services.ExifToolService;
 import me.giobyte8.galleries.scanner.metrics.MetricsService;
 import me.giobyte8.galleries.scanner.services.PathService;
 import org.junit.jupiter.api.Test;
@@ -97,6 +98,8 @@ class ImageMetaExtractorTests {
         assertThat(meta.getCaptureDateTime().getMinute()).isEqualTo(31);
         assertThat(meta.getCaptureDateTime().getOffset().getId())
                 .isEqualTo("-06:00");
+        assertThat(meta.getCaptureDateTimeSource())
+                .isEqualTo(CaptureDateTimeSource.EXIF);
     }
 
     @Test
@@ -159,6 +162,9 @@ class ImageMetaExtractorTests {
         var meta = mExtractor.extract(absPath);
 
         assertThat(meta).isNotNull();
+        assertThat(meta.getCaptureDateTimeSource())
+                .isEqualTo(CaptureDateTimeSource.EXIF);
+        assertThat(meta.getCaptureDateTime()).isNotNull();
     }
 
     @Test
@@ -181,5 +187,3 @@ class ImageMetaExtractorTests {
         );
     }
 }
-
-

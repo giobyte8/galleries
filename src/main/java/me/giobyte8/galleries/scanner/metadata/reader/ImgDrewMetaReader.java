@@ -27,6 +27,7 @@ public class ImgDrewMetaReader implements MetaReader {
             var metaAccessor = new ImgDrewAccessor(
                     format,
                     drewMetadata,
+                    absPath.getFileName().toString(),
                     dateTimeParsingSvc
             );
 

@@ -116,6 +116,7 @@ public class MediaQueryBuilder {
             m.captureDateTime    AS captureDateTime,
             m.captureInstant     AS captureInstant,
             m.rawCaptureDateTime AS rawCaptureDateTime,
+            m.captureDateTimeSource AS captureDateTimeSource,
             m.lastModified       AS lastModified,
             m.gpsLatitude        AS gpsLatitude,
             m.gpsLongitude       AS gpsLongitude,

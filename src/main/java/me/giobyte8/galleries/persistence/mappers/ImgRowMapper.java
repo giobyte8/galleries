@@ -3,6 +3,7 @@ package me.giobyte8.galleries.persistence.mappers;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.persistence.models.Image;
 import me.giobyte8.galleries.persistence.models.MediaFileStatus;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -47,6 +48,12 @@ public class ImgRowMapper {
                         )
         );
         imgMap.put("rawCaptureDateTime", image.getRawCaptureDateTime());
+        imgMap.put(
+                "captureDateTimeSource",
+                Objects.isNull(image.getCaptureDateTimeSource())
+                        ? null
+                        : image.getCaptureDateTimeSource().toString()
+        );
 
         imgMap.put("gpsLatitude", Objects.isNull(image.getGpsLatitude())
                 ? null
@@ -73,6 +80,15 @@ public class ImgRowMapper {
                 .cameraMaker((String) imgMap.get("cameraMaker"))
                 .cameraModel((String) imgMap.get("cameraModel"))
                 .rawCaptureDateTime((String) imgMap.get("rawCaptureDateTime"))
+                .captureDateTimeSource(
+                        imgMap.get("captureDateTimeSource") == null
+                                ? null
+                                : CaptureDateTimeSource.valueOf(
+                                        (String) imgMap.get(
+                                                "captureDateTimeSource"
+                                        )
+                                )
+                )
                 .status(MediaFileStatus.valueOf((String) imgMap.get("status")));
 
         Number fileSize = (Number) imgMap.get("fileSize");

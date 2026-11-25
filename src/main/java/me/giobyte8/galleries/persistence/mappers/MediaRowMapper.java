@@ -3,6 +3,7 @@ package me.giobyte8.galleries.persistence.mappers;
 import me.giobyte8.galleries.dto.MediaItemDto;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.persistence.models.MediaFileStatus;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.Value;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,8 @@ public class MediaRowMapper {
                 nullable(r, "captureInstant",
                         v -> v.asOffsetDateTime().toInstant()),
                 nullable(r, "rawCaptureDateTime", Value::asString),
+                nullable(r, "captureDateTimeSource",
+                        v -> CaptureDateTimeSource.valueOf(v.asString())),
                 nullable(r, "lastModified",
                         v -> v.asOffsetDateTime().toInstant()),
                 nullable(r, "gpsLatitude", Value::asDouble),
@@ -45,4 +48,3 @@ public class MediaRowMapper {
         return v.isNull() ? null : extractor.apply(v);
     }
 }
-

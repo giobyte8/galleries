@@ -9,6 +9,7 @@ import me.giobyte8.galleries.persistence.models.Image;
 import me.giobyte8.galleries.persistence.models.MediaFileStatus;
 import me.giobyte8.galleries.persistence.models.Video;
 import me.giobyte8.galleries.scanner.BaseIntegrationTest;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.neo4j.driver.Driver;
@@ -156,6 +157,7 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
         assertEquals("images-only/img1.jpg", first.path());
         assertNull(first.captureInstant());
         assertNull(first.captureDateTime());
+        assertNull(first.captureDateTimeSource());
         assertNull(first.cameraMaker());
 
         var second = page.getContent().get(1);
@@ -178,6 +180,7 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
         assertEquals(2, page.getContent().size());
         assertEquals("VIDEO", page.getContent().get(0).mediaType());
         assertEquals(MediaFileStatus.AVAILABLE, page.getContent().get(0).status());
+        assertNull(page.getContent().get(0).captureDateTimeSource());
         assertEquals("VIDEO", page.getContent().get(1).mediaType());
         assertEquals(MediaFileStatus.NOT_FOUND, page.getContent().get(1).status());
     }
@@ -282,6 +285,7 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
                 .captureDateTime(TEST_CAPTURE_DATE_TIME)
                 .captureInstant(TEST_CAPTURE_INSTANT)
                 .rawCaptureDateTime("2024:03:15 10:30:00")
+                .captureDateTimeSource(CaptureDateTimeSource.FILENAME)
                 .gpsLatitude(19.4023)
                 .gpsLongitude(-99.1806)
                 .cameraMaker("Canon")
@@ -305,6 +309,10 @@ public class MediaRepositoryTests extends BaseIntegrationTest {
         assertNotNull(item.captureInstant());
         assertNotNull(item.captureDateTime());
         assertEquals("2024:03:15 10:30:00", item.rawCaptureDateTime());
+        assertEquals(
+                CaptureDateTimeSource.FILENAME,
+                item.captureDateTimeSource()
+        );
         assertEquals(19.4023, item.gpsLatitude());
         assertEquals(-99.1806, item.gpsLongitude());
         assertEquals("Canon", item.cameraMaker());

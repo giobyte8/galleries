@@ -21,6 +21,7 @@ import java.util.Optional;
 ///   3. `LenientExifParser` — EXIF with fractional / single-digit seconds
 ///   4. `DottedDateParser` — dotted date separators (yyyy.MM.dd)
 ///   5. `IsoDateTimeParser` — ISO-8601 format
+///   6. `FilenameDateTimeParser` — common date-times embedded in filenames
 @Component
 @Slf4j
 public class DateTimeParsersChain {
@@ -97,7 +98,8 @@ public class DateTimeParsersChain {
                 new ExifDateTimeParser(),
                 new LenientExifDateTimeParser(),
                 new DottedDateParser(),
-                new IsoDateTimeParser()
+                new IsoDateTimeParser(),
+                new FilenameDateTimeParser()
         ));
     }
 }

@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import me.giobyte8.galleries.models.MediaFormat;
 import me.giobyte8.galleries.scanner.dto.MFMetadata;
+import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import org.springframework.data.annotation.Version;
 import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
@@ -40,9 +41,13 @@ public class Image {
     /// Useful for querying and sorting
     private Instant captureInstant;
 
-    /// The capture date time as it was read from the image metadata,
+    /// The capture date-time value as read from metadata or the filename,
     /// without any parsing or timezone conversion.
     private String rawCaptureDateTime;
+
+    /// Identifies whether the capture date-time came from metadata or the
+    /// filename. May be null for older records or when no date was found.
+    private CaptureDateTimeSource captureDateTimeSource;
 
     private Double gpsLatitude;
     private Double gpsLongitude;
@@ -76,6 +81,7 @@ public class Image {
 
         captureDateTime = meta.getCaptureDateTime();
         rawCaptureDateTime = meta.getRawCaptureDateTime();
+        captureDateTimeSource = meta.getCaptureDateTimeSource();
 
         if (Objects.nonNull(captureDateTime)) {
             captureInstant = captureDateTime.toInstant();
