@@ -1,9 +1,9 @@
 package me.giobyte8.galleries.persistence.mappers;
 
 import me.giobyte8.galleries.models.MediaFormat;
+import me.giobyte8.galleries.models.CaptureDateTimeSource;
 import me.giobyte8.galleries.persistence.models.Image;
 import me.giobyte8.galleries.persistence.models.MediaFileStatus;
-import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;

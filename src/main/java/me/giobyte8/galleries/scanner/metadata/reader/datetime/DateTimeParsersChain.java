@@ -50,6 +50,25 @@ public class DateTimeParsersChain {
             @Nullable String tzOffset,
             @Nullable GpsCoordinates coordinates
     ) {
+        return parse(rawDateTime, tzOffset, coordinates, false);
+    }
+
+    /// Parses a filename-derived datetime. Filename patterns do not include
+    /// timezone information, so arbitrary surrounding text must not be
+    /// mistaken for an embedded timezone offset.
+    public Optional<ZonedDateTime> parseFilename(
+            String rawFilename,
+            @Nullable GpsCoordinates coordinates
+    ) {
+        return parse(rawFilename, null, coordinates, true);
+    }
+
+    private Optional<ZonedDateTime> parse(
+            String rawDateTime,
+            @Nullable String tzOffset,
+            @Nullable GpsCoordinates coordinates,
+            boolean ignoreEmbeddedTimezone
+    ) {
         ZonedDateTime dateTime = null;
         for (var parser : parsers) {
             var result = parser.parse(rawDateTime);
@@ -68,7 +87,7 @@ public class DateTimeParsersChain {
         // Resolve timezone:
 
         // If raw value already provided tz info
-        if (TimeUtils.containsTz(rawDateTime)) {
+        if (!ignoreEmbeddedTimezone && TimeUtils.containsTz(rawDateTime)) {
             return Optional.of(dateTime);
         }
 

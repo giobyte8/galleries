@@ -5,8 +5,8 @@ import com.drew.metadata.exif.ExifIFD0Directory;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.drew.metadata.exif.GpsDirectory;
 import lombok.RequiredArgsConstructor;
+import me.giobyte8.galleries.models.CaptureDateTimeSource;
 import me.giobyte8.galleries.models.MediaFormat;
-import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import me.giobyte8.galleries.scanner.metadata.dto.GpsCoordinates;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
@@ -123,13 +123,17 @@ public class ImgDrewAccessor implements AccessorAdapter {
     ) {
         if (!StringUtils.hasText(rawCaptureDate)) return Optional.empty();
 
-        var dateTime = dateTimeParsingSvc
-                .parse(
+        var dateTimeOpt = source == CaptureDateTimeSource.FILENAME
+                ? dateTimeParsingSvc.parseFilename(
+                        rawCaptureDate,
+                        coordinates().orElse(null)
+                )
+                : dateTimeParsingSvc.parse(
                         rawCaptureDate,
                         tzOffset,
                         coordinates().orElse(null)
-                )
-                .orElse(null);
+                );
+        var dateTime = dateTimeOpt.orElse(null);
 
         if (dateTime == null) return Optional.empty();
 

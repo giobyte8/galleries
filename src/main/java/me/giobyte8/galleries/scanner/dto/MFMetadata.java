@@ -4,8 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import me.giobyte8.galleries.models.CaptureDateTimeSource;
 import me.giobyte8.galleries.models.MediaFormat;
-import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;

@@ -4,8 +4,9 @@ import com.drew.metadata.Metadata;
 import com.drew.metadata.exif.ExifIFD0Directory;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.drew.metadata.exif.GpsDirectory;
+import me.giobyte8.galleries.models.CaptureDateTimeSource;
 import me.giobyte8.galleries.models.MediaFormat;
-import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
+import me.giobyte8.galleries.scanner.metadata.dto.GpsCoordinates;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
 import me.giobyte8.galleries.scanner.metadata.reader.accessor.ImgDrewAccessor;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
@@ -283,6 +284,17 @@ class ImageMetaReaderTest {
         ).captureDateTime();
 
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void filenameTimezoneResolutionIgnoresUnrelatedOffsetLikeSuffix() {
+        var result = PARSERS.parseFilename(
+                "20241130_213529-photo-0600.jpg",
+                new GpsCoordinates(40.7128, -74.0060)
+        ).orElseThrow();
+
+        assertEquals(ZoneOffset.ofHours(-5), result.getOffset());
+        assertEquals(16, result.getHour());
     }
 
     @Test

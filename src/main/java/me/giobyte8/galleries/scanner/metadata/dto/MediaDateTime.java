@@ -1,6 +1,7 @@
 package me.giobyte8.galleries.scanner.metadata.dto;
 
 import lombok.Builder;
+import me.giobyte8.galleries.models.CaptureDateTimeSource;
 
 import java.time.ZonedDateTime;
 

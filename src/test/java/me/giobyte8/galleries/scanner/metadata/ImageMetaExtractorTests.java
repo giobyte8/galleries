@@ -2,10 +2,10 @@ package me.giobyte8.galleries.scanner.metadata;
 
 import me.giobyte8.galleries.scanner.config.properties.ScannerProps;
 import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
+import me.giobyte8.galleries.models.CaptureDateTimeSource;
 import me.giobyte8.galleries.scanner.metadata.reader.ImgDrewMetaReader;
 import me.giobyte8.galleries.scanner.metadata.reader.Mp4ExifToolMetaReader;
 import me.giobyte8.galleries.scanner.metadata.reader.QuickTimeDrewMetaReader;
-import me.giobyte8.galleries.scanner.metadata.dto.CaptureDateTimeSource;
 import me.giobyte8.galleries.scanner.metadata.format.DrewFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.ExifToolFormatDetector;
 import me.giobyte8.galleries.scanner.metadata.format.FormatResolverService;
