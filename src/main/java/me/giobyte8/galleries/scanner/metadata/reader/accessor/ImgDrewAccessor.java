@@ -123,17 +123,13 @@ public class ImgDrewAccessor implements AccessorAdapter {
     ) {
         if (!StringUtils.hasText(rawCaptureDate)) return Optional.empty();
 
-        var dateTimeOpt = source == CaptureDateTimeSource.FILENAME
-                ? dateTimeParsingSvc.parseFilename(
-                        rawCaptureDate,
-                        coordinates().orElse(null)
-                )
-                : dateTimeParsingSvc.parse(
+        var dateTime = dateTimeParsingSvc
+                .parse(
                         rawCaptureDate,
                         tzOffset,
                         coordinates().orElse(null)
-                );
-        var dateTime = dateTimeOpt.orElse(null);
+                )
+                .orElse(null);
 
         if (dateTime == null) return Optional.empty();
 

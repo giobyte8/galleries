@@ -1,17 +1,19 @@
 package me.giobyte8.galleries.scanner.metadata.reader;
 
+import com.drew.lang.GeoLocation;
 import com.drew.metadata.Metadata;
 import com.drew.metadata.exif.ExifIFD0Directory;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 import com.drew.metadata.exif.GpsDirectory;
 import me.giobyte8.galleries.models.CaptureDateTimeSource;
 import me.giobyte8.galleries.models.MediaFormat;
-import me.giobyte8.galleries.scanner.metadata.dto.GpsCoordinates;
 import me.giobyte8.galleries.scanner.metadata.dto.MediaDateTime;
 import me.giobyte8.galleries.scanner.metadata.reader.accessor.ImgDrewAccessor;
 import me.giobyte8.galleries.scanner.metadata.reader.datetime.DateTimeParsersChain;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.ZoneOffset;
@@ -286,15 +288,41 @@ class ImageMetaReaderTest {
         assertTrue(result.isEmpty());
     }
 
-    @Test
-    void filenameTimezoneResolutionIgnoresUnrelatedOffsetLikeSuffix() {
-        var result = PARSERS.parseFilename(
-                "20241130_213529-photo-0600.jpg",
-                new GpsCoordinates(40.7128, -74.0060)
-        ).orElseThrow();
+    @ParameterizedTest
+    @CsvSource({
+            "20241130_213529-photo-0600.jpg, Jpeg",
+            "20241130_213529-photo+0700.png, Png"
+    })
+    void filenameFallbackResolvesTimezoneFromGps(
+            String filename,
+            MediaFormat format
+    ) {
+        var meta = mock(Metadata.class);
+        var exifDir = mockDatetimeOriginal("not a datetime", "+07:00");
+        var gpsDir = mock(GpsDirectory.class);
+        when(gpsDir.getGeoLocation())
+                .thenReturn(new GeoLocation(40.7128, -74.0060));
+        when(meta.getDirectoriesOfType(ExifSubIFDDirectory.class))
+                .thenReturn(List.of(exifDir));
+        when(meta.getDirectoriesOfType(ExifIFD0Directory.class))
+                .thenReturn(List.of());
+        when(meta.getDirectoriesOfType(GpsDirectory.class))
+                .thenReturn(List.of(gpsDir));
 
-        assertEquals(ZoneOffset.ofHours(-5), result.getOffset());
-        assertEquals(16, result.getHour());
+        var result = new ImgDrewAccessor(
+                format,
+                meta,
+                filename,
+                PARSERS
+        ).captureDateTime().orElseThrow();
+
+        assertEquals(filename, result.raw());
+        assertEquals(CaptureDateTimeSource.FILENAME, result.source());
+        assertEquals(
+                ZonedDateTime.parse("2024-11-30T16:35:29-05:00")
+                        .toOffsetDateTime(),
+                result.datetime().toOffsetDateTime()
+        );
     }
 
     @Test
