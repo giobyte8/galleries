@@ -16,6 +16,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -318,6 +319,10 @@ class ImageMetaReaderTest {
 
         assertEquals(filename, result.raw());
         assertEquals(CaptureDateTimeSource.FILENAME, result.source());
+        assertEquals(
+                ZoneId.of("America/New_York"),
+                result.datetime().getZone()
+        );
         assertEquals(
                 ZonedDateTime.parse("2024-11-30T16:35:29-05:00")
                         .toOffsetDateTime(),
