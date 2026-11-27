@@ -101,14 +101,21 @@ The default seed user in `scripts/dev_data_reset.cypher` is `dev`.
 
 ## Testing
 
-Unit and integration tests are separate Gradle suites. Some metadata tests
-require `exiftool`.
+Unit tests live in `src/test/java`; integration tests live in
+`src/integrationTest/java`. Some metadata tests require `exiftool`.
 
 Run tests from terminal:
 
 ```shell
 ./gradlew test
 ./gradlew integrationTest
+```
+
+Run a single unit test class with:
+
+```shell
+./gradlew test --tests \
+  'me.giobyte8.galleries.scanner.services.FingerprintServiceTests'
 ```
 
 If the JDK in `mise.toml` is installed but not active, run a task with
@@ -121,8 +128,9 @@ From IntelliJ, run `testing.suites.test` and
 
 Integration tests use Testcontainers (Neo4j + RabbitMQ) and require a running
 Docker daemon; they are not included in `check` by default. Test base classes
-delete all nodes after each test; their connections must point to the isolated
-test container, not a development or production database.
+`Neo4jTest` and `BaseIntegrationTest` delete all nodes after each test; their
+connections must point to the isolated test container, not a development or
+production database.
 
 ## Known limitations
 
@@ -141,9 +149,8 @@ Trace export is disabled; the current setup exports metrics only.
 
 ### Neo4j MCP
 
-In order to give the MCP access to your dev database, the password must be set
-in agent's environment. The configured Neo4j MCP has write access; use it
-read-only unless a write is explicitly authorized.
+The Neo4j MCP is configured read-only in `.github/mcp.json`. To access the dev
+database, set the password in the agent's environment.
 
 For copilot cli:
 ```shell

@@ -11,7 +11,8 @@ and processes RabbitMQ scan requests, including scheduled scans.
   `docs/scanner.md`.
 - Feature history and requirements: `.github/specs/` (specs may be historical).
 
-Verify documentation against the current code and `build.gradle`.
+Verify documentation against the current code and `build.gradle`. When a
+documented behavior or contract changes, update its guide in the same change.
 
 ## Boundaries
 
@@ -31,8 +32,8 @@ Verify documentation against the current code and `build.gradle`.
 ## Safety
 
 - Inspect databases read-only by default. Ask for explicit confirmation before
-  database writes or resets outside isolated tests; the Neo4j MCP is configured
-  with write access, and `scripts/dev_data_reset.sh` deletes development data.
+  database writes or resets outside isolated tests; `scripts/dev_data_reset.sh`
+  deletes development data.
 - Keep credentials and local `.env` values out of logs, output, and commits.
   Preserve existing user data and unrelated changes.
 
