@@ -22,8 +22,8 @@ public class MFMetadata {
     private ZonedDateTime captureDateTime;
 
     /**
-     * Capture date-time value as returned by the metadata reader, or the
-     * filename when a date-time was inferred from it. No additional
+     * Capture datetime value as returned by the metadata reader, or the
+     * filename when a datetime was inferred from it. No additional
      * conversion nor parsing is applied.
      * <p>
      * This value usually represents date and time in the local timezone where
@@ -31,6 +31,7 @@ public class MFMetadata {
      */
     private String rawCaptureDateTime;
 
+    /// Indicates where the capture date time comes from (metadata or filename)
     private CaptureDateTimeSource captureDateTimeSource;
 
 

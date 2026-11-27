@@ -110,21 +110,21 @@ public class MediaQueryBuilder {
     // Image wins if invalid data assigns both media labels.
     private String mediaProjection() {
         return """
-            m.path               AS path,
-            m.version            AS version,
-            m.fileSize           AS fileSize,
-            m.captureDateTime    AS captureDateTime,
-            m.captureInstant     AS captureInstant,
-            m.rawCaptureDateTime AS rawCaptureDateTime,
+            m.path                  AS path,
+            m.version               AS version,
+            m.fileSize              AS fileSize,
+            m.captureDateTime       AS captureDateTime,
+            m.captureInstant        AS captureInstant,
+            m.rawCaptureDateTime    AS rawCaptureDateTime,
             m.captureDateTimeSource AS captureDateTimeSource,
-            m.lastModified       AS lastModified,
-            m.gpsLatitude        AS gpsLatitude,
-            m.gpsLongitude       AS gpsLongitude,
-            m.cameraMaker        AS cameraMaker,
-            m.cameraModel        AS cameraModel,
-            m.status             AS status,
+            m.lastModified          AS lastModified,
+            m.gpsLatitude           AS gpsLatitude,
+            m.gpsLongitude          AS gpsLongitude,
+            m.cameraMaker           AS cameraMaker,
+            m.cameraModel           AS cameraModel,
+            m.status                AS status,
             CASE WHEN m:Image THEN 'IMAGE' ELSE 'VIDEO' END AS mediaType,
-            m.format             AS format
+            m.format                AS format
             """;
     }
 
