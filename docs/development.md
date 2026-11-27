@@ -3,7 +3,9 @@
 - [Local development](#local-development)
 - [Testing](#testing)
   - [Integration tests](#integration-tests)
+- [Known limitations](#known-limitations)
 - [Observability](#observability)
+- [AI Agents](#ai-agents)
 - [Building for production](#building-for-production)
   - [Executing jar file](#executing-jar-file)
 - [Building and releasing Docker images](#building-and-releasing-docker-images)
@@ -19,11 +21,16 @@ into your IDE.
 ### Requirements
 
 - JDK 25 (as configured in `build.gradle` toolchain)
+- `exiftool` for metadata extraction and metadata tests
 - Running instances of:
   - RabbitMQ
   - Neo4j
 - A media library to test scanner behavior
   - You can start with: `src/test/resources/galleries`
+
+Neo4j stores gallery data; RabbitMQ carries scan and thumbnail requests.
+JobRunr uses SQLite for scheduled jobs. Metrics export to an OTLP collector is
+optional. See `src/main/resources/application.yml` for configuration.
 
 ### Set up application properties
 
@@ -38,6 +45,9 @@ neo4j.password: <value>
 # Point to your local content root
 galleries.scanner.content_dirs.root_path: /absolute/path/to/media/library
 ```
+
+The default `GL_REMEMBER_ME_KEY` is for development only. Set a strong key in
+non-development environments.
 
 ### Setup development users and seed data
 
@@ -91,17 +101,8 @@ The default seed user in `scripts/dev_data_reset.cypher` is `dev`.
 
 ## Testing
 
-Unit and integration tests are configured as separate Gradle suites in
-`build.gradle`.
-
-### Integration tests
-
-Integration tests use Testcontainers (Neo4j + RabbitMQ), so you do not need a
-manually managed test database.
-
-Requirements:
-
-- Docker daemon running locally
+Unit and integration tests are separate Gradle suites. Some metadata tests
+require `exiftool`.
 
 Run tests from terminal:
 
@@ -110,8 +111,23 @@ Run tests from terminal:
 ./gradlew integrationTest
 ```
 
+If the JDK in `mise.toml` is installed but not active, run a task with
+`mise exec -- ./gradlew <task>`.
+
 From IntelliJ, run `testing.suites.test` and
 `testing.suites.integrationTest` from `build.gradle`.
+
+### Integration tests
+
+Integration tests use Testcontainers (Neo4j + RabbitMQ) and require a running
+Docker daemon; they are not included in `check` by default. Test base classes
+delete all nodes after each test; their connections must point to the isolated
+test container, not a development or production database.
+
+## Known limitations
+
+- Directory creation has a path-validation TODO in `DirectoriesController`.
+- Some graph queries use deep traversals that may be costly on large galleries.
 
 ## Observability
 
@@ -126,7 +142,8 @@ Trace export is disabled; the current setup exports metrics only.
 ### Neo4j MCP
 
 In order to give the MCP access to your dev database, the password must be set
-in agent's environment.
+in agent's environment. The configured Neo4j MCP has write access; use it
+read-only unless a write is explicitly authorized.
 
 For copilot cli:
 ```shell

@@ -31,6 +31,7 @@ flowchart LR
 
 - `HTTP API` (`DirectoriesController`, `MediaController`): read and
   manage indexed directories/media.
+- `Admin UI` (`admin.controllers`): manages galleries, scans, and schedules.
 - `Scan intake` (`ScanRequestsListener`): receives scan requests from RabbitMQ.
 - `Scan orchestration` (`ScanService`, `LocalMediaScanner`): validates requests, walks filesystem, classifies changes.
 - `Recurring scan scheduler` (`ScanScheduler`): enqueues scan requests
@@ -74,4 +75,5 @@ flowchart LR
 ## Notes
 
 - This document intentionally stays backend-agnostic and refers to `storage`.
-- For implementation details and local setup, see `docs/DEVELOPMENT.md`.
+- For scan behavior, see [scanner.md](scanner.md); for local setup, see
+  [development.md](development.md).

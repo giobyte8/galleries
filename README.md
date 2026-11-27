@@ -2,7 +2,8 @@
 Indexes directories and media files by scanning a local media library.
 
 - [Architecture](docs/architecture.md)
-- [Development](docs/DEVELOPMENT.md)
+- [Development](docs/development.md)
+- [Scanner](docs/scanner.md)
 
 ## What it does
 
@@ -45,4 +46,4 @@ Use the project docker-compose setup and provide the required environment-specif
 ## More details
 
 - Architecture and component/data flow: [docs/architecture.md](docs/architecture.md)
-- Local setup, testing, and build notes: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- Local setup, testing, and build notes: [docs/development.md](docs/development.md)

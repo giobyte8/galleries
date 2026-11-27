@@ -1,121 +1,44 @@
-# Instructions for AI coding agents — 'Galleries'
+# Galleries agent guide
 
-## Project purpose
+Galleries indexes local images and videos, exposes a browsing API and admin UI,
+and processes RabbitMQ scan requests, including scheduled scans.
 
-This service indexes gallery directories and images by scanning local
-filesystem paths, persists indexed state in storage, and exposes a small
-HTTP API for browsing.
+## Navigate
 
-Main runtime flows:
+- Architecture: `docs/architecture.md`.
+- Setup, tests, and image builds: `docs/development.md`.
+- Before changing scan intake, discovery, reconciliation, events, or stats, read
+  `docs/scanner.md`.
+- Feature history and requirements: `.github/specs/` (specs may be historical).
 
-- HTTP read/manage endpoints for directories and images.
-- RabbitMQ-driven scan requests.
-- Event-based scan side effects (storage updates, metrics, thumbnail requests).
+Verify documentation against the current code and `build.gradle`.
 
-## Architecture guardrails
+## Boundaries
 
-- Preserve the separation between:
-  - `api` controllers (transport)
-  - `services` / `scanner.services` (application logic)
-  - `scanner.scanners` (filesystem discovery)
-  - `scanner.scanners.listeners` (scan side effects)
-  - `persistence.repositories` (query/mutation access)
-- Keep scanning and side effects decoupled:
-  - Discovery belongs in `LocalMediaScanner`.
-  - Side effects belong in scan event listeners behind `ScanEventsHub`.
-- Prefer extending via interfaces already present (`MediaScanner`,
-  `ThumbnailsService`, `ImgMetaExtractor`, `ScanEventsListener`) instead of
-  hard-coding new dependencies.
+- Keep `api` and `admin.controllers` focused on transport; use services for
+  orchestration and repositories for persistence. Keep storage-specific query
+  details in the persistence layer and API docs backend-agnostic unless needed.
+- Keep filesystem discovery in `LocalMediaScanner` and scan side effects in
+  listeners behind `ScanEventsHub`. Prefer existing interfaces such as
+  `MediaScanner`, `MediaMetaExtractor`, and `ThumbnailsService`.
+- Follow nearby Spring conventions: constructor injection, records for simple
+  DTOs, Lombok where established, and the project's `dto.Page.from(...)` for API
+  pagination. Keep lines within 80 characters.
+- Preserve AMQP queue/property names and `ScanRequest`/`ThumbnailsRequest`
+  payloads unless a contract change is requested. Configure scanner settings
+  through `galleries.scanner.*` and its properties classes.
 
-## Coding conventions in this repo
+## Safety
 
-- Java + Spring Boot conventions:
-  - Use constructor injection (prefer `@RequiredArgsConstructor` where
-    appropriate).
-  - Keep controllers thin; delegate to service classes.
-  - Keep business logic out of controller methods.
-- DTO style:
-  - Use Java `record` for simple request/response DTOs.
-  - For API pagination responses, use `me.giobyte8.galleries.dto.Page` wrapper
-    (`Page.from(...)`).
-- Domain model style:
-  - Use Lombok for model boilerplate where already established.
-  - Keep `Directory` and `Image` status transitions explicit (`DirStatus`,
-    `ImageStatus`).
-- Logging:
-  - Use `@Slf4j` and concise, contextual messages.
-  - Do not log sensitive configuration values.
-- Formatting:
-  - Follow existing code style (e.g., spacing, line breaks) for consistency.
-  - It's important that lines do not exceed 80 characters for readability
-    break long lines appropriately.
+- Inspect databases read-only by default. Ask for explicit confirmation before
+  database writes or resets outside isolated tests; the Neo4j MCP is configured
+  with write access, and `scripts/dev_data_reset.sh` deletes development data.
+- Keep credentials and local `.env` values out of logs, output, and commits.
+  Preserve existing user data and unrelated changes.
 
-## Scanner behavior requirements
+## Verification
 
-When changing scan logic, preserve these invariants:
-
-- A scan request is accepted from RabbitMQ and validated in `ScanService`.
-- Scan should not proceed for missing directories or directories already
-  in `SCAN_IN_PROGRESS`.
-- `LocalMediaScanner` classifies discovered files as new/updated/unchanged.
-- Reconciliation uses `VERIFYING` statuses and completion cleanup in listeners.
-- Thumbnail work is requested asynchronously via `ThumbnailsService`.
-
-If adding new scan outcomes or events:
-
-- Add methods/events in `ScanEventsListener` and propagate via `ScanEventsHub`.
-- Update relevant listener implementations (`GalleriesScanEventsListener`,
-  `TelemetryScanEventsListener`, etc...).
-- Add tests for both behavior and side effects.
-
-## Persistence and storage guidance
-
-- Prefer repository interfaces and existing custom repository extensions over
-  ad-hoc DB calls in services.
-- Keep storage-specific details inside repository/config layers.
-- Maintain backend-agnostic wording in docs and API-level comments (say `storage`
-  unless storage engine specifics are required).
-- If query behavior changes, update integration tests under `src/integrationTest`.
-
-## Configuration and messaging
-
-- Keep configuration in `application.yml` + `@ConfigurationProperties` classes
-  (`ScannerProps`, `Neo4jProps`).
-- For scanner settings, use `galleries.scanner.*` properties.
-- Be careful when renaming AMQP property keys or queue names; these are
-  integration contracts.
-- Keep message payloads aligned with current DTOs (`ScanRequest`,
-  `ThumbnailsRequest`).
-
-## Testing expectations
-
-When generating or changing code, include or update tests:
-
-- Unit tests in `src/test/java` for isolated logic.
-- Integration tests in `src/integrationTest/java` for repository/scan workflows.
-- Prefer AssertJ or JUnit assertions already used in nearby tests.
-- Use existing Testcontainers-based base classes for integration coverage.
-
-Minimum verification before proposing major scanner/persistence changes:
-
-```bash
-./gradlew test
-./gradlew integrationTest
-```
-
-## Known rough edges (do not accidentally regress)
-
-- `ScanEventsHub.onImageNotFound(...)` currently does not fan out to listeners.
-- `StatsScanEventsListener` is currently a stub.
-- `HashingService.hashPath(...)` methods are deprecated; prefer `hashContent(...)`
-  for change detection.
-- Keep behavior consistent with current scan reconciliation unless a change is
-  explicitly requested.
-
-## Change quality bar
-
-- Keep changes small and local to the requested feature.
-- Favor backwards-compatible refactors.
-- If a behavior change is intentional, mention it clearly in code comments/tests.
-- Do not introduce broad framework migrations or package-level reorganizations
-  unless explicitly requested.
+Add or update tests for changed behavior; cover query changes with integration
+tests. Run both suites for major scanner or persistence changes. See
+`docs/development.md` for commands and prerequisites. Report checks not run or
+blocked.

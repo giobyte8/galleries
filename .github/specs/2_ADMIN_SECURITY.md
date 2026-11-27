@@ -270,7 +270,7 @@ MERGE (u:AppUser {
 
 ---
 
-## Documentation update (`docs/DEVELOPMENT.md`)
+## Documentation update (`docs/development.md`)
 
 Add a new section **"Setup development users"** inside _Local Development_,
 immediately after the existing _"Setup application properties"_ section.
