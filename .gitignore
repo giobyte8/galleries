@@ -48,3 +48,4 @@ out/
 data.dev/
 
 application-local.yml
+.DS_Store
