@@ -43,3 +43,18 @@ Add or update tests for changed behavior; cover query changes with integration
 tests. Run both suites for major scanner or persistence changes. See
 `docs/development.md` for commands and prerequisites. Report checks not run or
 blocked.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in local Markdown files. See
+`docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Triage uses the five default roles. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This is a single-context repo. See `docs/agents/domain.md`.
