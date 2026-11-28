@@ -1,24 +1,20 @@
-package me.giobyte8.galleries.scanner.scanners.listeners;
+package me.giobyte8.galleries.scanner.context;
 
-import lombok.NonNull;
 import me.giobyte8.galleries.persistence.models.ScanStats;
 import me.giobyte8.galleries.persistence.models.ScanStatus;
 import me.giobyte8.galleries.scanner.dto.ScanRequest;
 
-import java.lang.ScopedValue;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * In-memory container for counters collected during a scan.
- * Acts as a request-scoped bridge/wrapper for ScanStats builder values.
+ * In-memory statistics collected during a scan.
  */
-public class ScanStatsContext {
-
-    private static final ScopedValue<ScanStatsContext> CURRENT = ScopedValue.newInstance();
+public class Stats {
 
     private final AtomicLong unchangedImages = new AtomicLong(0);
+    private final AtomicLong imgRefreshedMetadata = new AtomicLong(0);
     private final AtomicLong newImages = new AtomicLong(0);
     private final AtomicLong updatedImages = new AtomicLong(0);
     private final AtomicLong notFoundImages = new AtomicLong(0);
@@ -30,24 +26,34 @@ public class ScanStatsContext {
 
     private final ScanStats.ScanStatsBuilder statsBuilder;
 
-    public ScanStatsContext(ScanRequest scanRequest) {
+    public Stats(ScanRequest scanRequest) {
         Objects.requireNonNull(scanRequest, "scanRequest must not be null");
         this.statsBuilder = ScanStats.builder()
                 .scanRequestId(scanRequest.id())
                 .path(scanRequest.path());
     }
 
-    public void incrementUnchangedImages() { unchangedImages.incrementAndGet(); }
+    public void incrementUnchangedImages() {
+        unchangedImages.incrementAndGet();
+    }
+    public void incrementImgRefreshedMetadata() {
+        imgRefreshedMetadata.incrementAndGet();
+    }
     public void incrementNewImages() { newImages.incrementAndGet(); }
     public void incrementUpdatedImages() { updatedImages.incrementAndGet(); }
     public void incrementNotFoundImages() { notFoundImages.incrementAndGet(); }
-    public void incrementUnchangedVideos() { unchangedVideos.incrementAndGet(); }
+    public void incrementUnchangedVideos() {
+        unchangedVideos.incrementAndGet();
+    }
     public void incrementNewVideos() { newVideos.incrementAndGet(); }
     public void incrementUpdatedVideos() { updatedVideos.incrementAndGet(); }
     public void incrementNotFoundVideos() { notFoundVideos.incrementAndGet(); }
-    public void incrementFoundDirectories() { foundDirectories.incrementAndGet(); }
+    public void incrementFoundDirectories() {
+        foundDirectories.incrementAndGet();
+    }
 
     public long getUnchangedImages() { return unchangedImages.get(); }
+    public long getImgRefreshedMetadata() { return imgRefreshedMetadata.get(); }
     public long getNewImages() { return newImages.get(); }
     public long getUpdatedImages() { return updatedImages.get(); }
     public long getNotFoundImages() { return notFoundImages.get(); }
@@ -74,6 +80,7 @@ public class ScanStatsContext {
                 .newImages(getNewImages())
                 .updatedImages(getUpdatedImages())
                 .unchangedImages(getUnchangedImages())
+                .imgRefreshedMetadata(getImgRefreshedMetadata())
                 .notFoundImages(getNotFoundImages())
                 .newVideos(getNewVideos())
                 .updatedVideos(getUpdatedVideos())
@@ -83,25 +90,4 @@ public class ScanStatsContext {
                 .build();
     }
 
-    /**
-     * Returns the ScanStatsContext bound to the current scope.
-     * Calling this outside of a {@link #runWith} block is a programming error
-     * and will throw {@link IllegalStateException}.
-     */
-    public static ScanStatsContext current() {
-        if (!CURRENT.isBound()) {
-            throw new IllegalStateException(
-                    "No ScanStatsContext bound to current scope. " +
-                    "Make sure to call ScanStatsContext.runWith(...) " +
-                    "before invoking scan operations."
-            );
-        }
-        return CURRENT.get();
-    }
-
-    public static void runWith(@NonNull ScanStatsContext context, Runnable runnable) {
-        Objects.requireNonNull(context, "context must not be null");
-        Objects.requireNonNull(runnable, "runnable must not be null");
-        ScopedValue.where(CURRENT, context).run(runnable);
-    }
 }

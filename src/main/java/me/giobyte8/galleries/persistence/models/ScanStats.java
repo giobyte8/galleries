@@ -38,6 +38,14 @@ public class ScanStats {
     /** Number of images that were already in the index and unchanged */
     private long unchangedImages;
 
+    /** Images whose metadata was refreshed without a fingerprint change. */
+    private Long imgRefreshedMetadata;
+
+    /** Older scan records do not have this property. */
+    public long getImgRefreshedMetadata() {
+        return imgRefreshedMetadata == null ? 0 : imgRefreshedMetadata;
+    }
+
     /** Number of newly discovered images */
     private long newImages;
 
@@ -68,4 +76,3 @@ public class ScanStats {
     @Builder.Default
     private ScanStatus status = ScanStatus.IN_PROGRESS;
 }
-

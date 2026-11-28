@@ -3,6 +3,12 @@
 #
 set -e
 
+case "$#:$*" in
+  0:) REFRESH_METADATA=false ;;
+  1:--refresh-metadata) REFRESH_METADATA=true ;;
+  *) echo "Usage: $0 [--refresh-metadata]" >&2; exit 1 ;;
+esac
+
 function json_escape() {
   printf '%s' "$1" | python -c 'import json,sys; print(json.dumps(sys.stdin.read()))'
 }
@@ -34,7 +40,8 @@ DIR_PATH="Wallpapers"
 msg="{
   \"id\": \"$UUID\",
   \"path\": \"$DIR_PATH\",
-  \"requestedAt\": \"$REQUESTED_AT\"
+  \"requestedAt\": \"$REQUESTED_AT\",
+  \"refreshMetadata\": $REFRESH_METADATA
 }"
 j_msg=$(json_escape "$msg")
 

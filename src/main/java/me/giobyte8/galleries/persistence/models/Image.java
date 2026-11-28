@@ -12,6 +12,7 @@ import org.springframework.data.neo4j.core.schema.Id;
 import org.springframework.data.neo4j.core.schema.Node;
 import org.springframework.data.neo4j.core.schema.Relationship;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.Objects;
@@ -66,6 +67,23 @@ public class Image {
             direction = Relationship.Direction.OUTGOING
     )
     private Image original;
+
+    /** Returns metadata in the representation stored for an image. */
+    public MFMetadata getMetadata() {
+        return MFMetadata.builder()
+                .captureDateTime(captureDateTime == null ? null
+                        : captureDateTime.toOffsetDateTime().toZonedDateTime())
+                .rawCaptureDateTime(rawCaptureDateTime)
+                .captureDateTimeSource(captureDateTimeSource)
+                .gpsLatitude(gpsLatitude == null ? null
+                        : BigDecimal.valueOf(gpsLatitude))
+                .gpsLongitude(gpsLongitude == null ? null
+                        : BigDecimal.valueOf(gpsLongitude))
+                .camMaker(cameraMaker)
+                .camModel(cameraModel)
+                .format(format)
+                .build();
+    }
 
     public void setMetadata(MFMetadata meta) {
         cameraMaker = meta.getCamMaker();

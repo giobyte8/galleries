@@ -30,6 +30,13 @@ public class ScanRequestsService {
     private final ScannerProps scannerProps;
 
     public TriggerResult triggerScan(UUID directoryId) {
+        return triggerScan(directoryId, false);
+    }
+
+    /** Queues a scan, optionally refreshing unchanged images' metadata. */
+    public TriggerResult triggerScan(
+            UUID directoryId, boolean refreshMetadata
+    ) {
         var dirOpt = dirRepository.findById(directoryId);
         if (dirOpt.isEmpty()) {
             log.warn("Trigger scan requested for unknown directory id: {}", directoryId);
@@ -48,7 +55,8 @@ public class ScanRequestsService {
         ScanRequest scanRequest = new ScanRequest(
                 UUID.randomUUID(),
                 directory.getPath(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                refreshMetadata
         );
 
         try {
@@ -71,4 +79,3 @@ public class ScanRequestsService {
         }
     }
 }
-

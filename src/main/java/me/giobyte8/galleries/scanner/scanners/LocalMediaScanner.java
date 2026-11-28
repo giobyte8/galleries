@@ -7,6 +7,7 @@ import me.giobyte8.galleries.persistence.models.Directory;
 import me.giobyte8.galleries.persistence.models.Image;
 import me.giobyte8.galleries.persistence.models.Video;
 import me.giobyte8.galleries.scanner.config.properties.ScannerProps;
+import me.giobyte8.galleries.scanner.context.ScanContext;
 import me.giobyte8.galleries.scanner.dto.Fingerprint;
 import me.giobyte8.galleries.scanner.exceptions.MediaProcessingException;
 import me.giobyte8.galleries.scanner.metadata.MediaMetaExtractor;
@@ -53,23 +54,23 @@ public class LocalMediaScanner implements MediaScanner {
     private final ScanEventsHub eventsHub;
     private final MetricsService metricsSvc;
 
-    private final Queue<Directory> scanPendingQueue = new ArrayDeque<>();
-
     @Override
     @Timed(
             value = MetricStr.SCAN_REQUEST,
             description = MetricStr.SCAN_REQUEST_DESC
     )
     public void scan(Directory dir) {
+        // Keep the queue local so concurrent scans keep their own directories.
+        Queue<Directory> scanPendingQueue = new ArrayDeque<>();
         eventsHub.onScanStarted();
 
         scanPendingQueue.offer(dir);
-        scanNext();
+        scanNext(scanPendingQueue);
 
         eventsHub.onScanCompleted();
     }
 
-    private void scanNext() {
+    private void scanNext(Queue<Directory> scanPendingQueue) {
         if (scanPendingQueue.isEmpty()) return;
 
         Directory dir = scanPendingQueue.poll();
@@ -88,7 +89,7 @@ public class LocalMediaScanner implements MediaScanner {
         ) {
             fStream.forEach(absPath -> {
                 if (Files.isDirectory(absPath)) {
-                    onDirFound(dir, absPath);
+                    onDirFound(dir, absPath, scanPendingQueue);
                 }
 
                 // Handle image files
@@ -105,7 +106,7 @@ public class LocalMediaScanner implements MediaScanner {
         } catch (IOException e) {
             eventsHub.onScanFailed(dir, e);
         } finally {
-            scanNext();
+            scanNext(scanPendingQueue);
         }
     }
 
@@ -114,7 +115,9 @@ public class LocalMediaScanner implements MediaScanner {
      *
      * @param absPath The absolute path of the found directory.
      */
-    private void onDirFound(Directory parent, Path absPath) {
+    private void onDirFound(
+            Directory parent, Path absPath, Queue<Directory> scanPendingQueue
+    ) {
         if (!parent.isRecursive()) return;
 
         var relPath = pathSvc.toRelative(absPath).toString();
@@ -155,7 +158,11 @@ public class LocalMediaScanner implements MediaScanner {
                 // Fingerprints match, image has not changed
                 if (Fingerprint.from(dbImage).equals(fingerprint)) {
                     foundType = "unchanged";
-                    eventsHub.onUnchangedImageFound(parent, dbImage);
+                    if (ScanContext.shouldRefreshMetadata()) {
+                        refreshImageMetadata(parent, absPath, dbImage);
+                    } else {
+                        eventsHub.onUnchangedImageFound(parent, dbImage);
+                    }
                 }
 
                 // Fingerprints differ, image has been updated
@@ -185,6 +192,27 @@ public class LocalMediaScanner implements MediaScanner {
                         MetricTag.FOUND_TYPE.getName(), foundType
                 );
             }
+        }
+    }
+
+    private void refreshImageMetadata(
+            Directory parent, Path absPath, Image image
+    ) {
+        var previous = image.getMetadata();
+        try {
+            var extracted = mediaMetaExtractor.extract(absPath);
+            image.setMetadata(extracted);
+        } catch (IOException | MediaProcessingException e) {
+            // A found image must not be deleted when metadata extraction fails.
+            log.error("Error refreshing image metadata: {}", absPath, e);
+            eventsHub.onUnchangedImageFound(parent, image);
+            return;
+        }
+
+        if (previous.equals(image.getMetadata())) {
+            eventsHub.onUnchangedImageFound(parent, image);
+        } else {
+            eventsHub.onImgRefreshedMetadata(parent, image);
         }
     }
 

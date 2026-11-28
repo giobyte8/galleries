@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.neo4j.core.Neo4jClient;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -18,6 +19,25 @@ public class ScanStatsRepositoryTests extends BaseIntegrationTest {
 
     @Autowired
     private ScanStatsRepository scanStatsRepository;
+
+    @Autowired
+    private Neo4jClient neo4jClient;
+
+    @Test
+    void legacyStatsWithoutRefreshCountRemainReadable() {
+        var id = UUID.randomUUID();
+        scanStatsRepository.save(buildStats("cameras", id));
+        neo4jClient.query("MATCH (s:ScanStats) REMOVE s.imgRefreshedMetadata")
+                .run();
+
+        assertEquals(0, scanStatsRepository.findByScanRequestId(id)
+                .orElseThrow().getImgRefreshedMetadata());
+        assertEquals(0, scanStatsRepository.findAll(PageRequest.of(0, 10))
+                .getContent().getFirst().getImgRefreshedMetadata());
+        assertEquals(0, scanStatsRepository.findByPath("cameras",
+                PageRequest.of(0, 10)).getContent().getFirst()
+                .getImgRefreshedMetadata());
+    }
 
     @Test
     void saveAndFindByScanRequestId() {
@@ -147,4 +167,3 @@ public class ScanStatsRepositoryTests extends BaseIntegrationTest {
                 .build();
     }
 }
-

@@ -107,6 +107,15 @@
                                       th:text="${scan.stats.unchangedImages}">0</span>
                             </td>
                         </tr>
+                        <tr th:if="${scan.stats.imgRefreshedMetadata > 0}">
+                            <td>Refreshed meta</td>
+                            <td class="text-end">
+                                <span class="badge text-bg-success"
+                                    th:text="${scan.stats.imgRefreshedMetadata}">
+                                    0
+                                </span>
+                            </td>
+                        </tr>
                         <tr th:if="${scan.stats.notFoundImages > 0}">
                             <td>Not found</td>
                             <td class="text-end">
@@ -283,6 +292,16 @@
                                               th:text="${scan.stats.unchangedImages}">0</span>
                                     </td>
                                 </tr>
+                                <tr th:if="${scan.stats.imgRefreshedMetadata
+                                    > 0}">
+                                    <td>Refreshed meta</td>
+                                    <td class="text-end">
+                                        <span class="badge text-bg-success"
+                                    th:text="${scan.stats.imgRefreshedMetadata}">
+                                            0
+                                        </span>
+                                    </td>
+                                </tr>
                                 <tr th:if="${scan.stats.notFoundImages > 0}">
                                     <td>Not found</td>
                                     <td class="text-end">
@@ -389,4 +408,3 @@
 
 </body>
 </html>
-

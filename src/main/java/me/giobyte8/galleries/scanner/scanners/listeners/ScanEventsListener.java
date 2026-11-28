@@ -53,6 +53,9 @@ public interface ScanEventsListener {
      */
     default void onUnchangedImageFound(Directory parent, Image img) { }
 
+    /** Called when an unchanged image receives different metadata. */
+    default void onImgRefreshedMetadata(Directory parent, Image img) { }
+
     /**
      * Called when an image previously known is not found during scanning.
      * This usually means the image has been deleted.

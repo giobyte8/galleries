@@ -156,6 +156,11 @@ public class GalleriesScanEventsListener implements ScanEventsListener {
     }
 
     @Override
+    public void onImgRefreshedMetadata(Directory parent, Image img) {
+        onUnchangedImageFound(parent, img);
+    }
+
+    @Override
     public void onImageNotFound(Directory parent, Image img) {
 
     }

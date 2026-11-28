@@ -97,6 +97,12 @@ public class ScanEventsHub implements ScanEventsListener {
     }
 
     @Override
+    public void onImgRefreshedMetadata(Directory parent, Image img) {
+        log.debug("Image metadata refreshed: {}", img.getPath());
+        listeners.forEach(l -> l.onImgRefreshedMetadata(parent, img));
+    }
+
+    @Override
     public void onImageNotFound(Directory parent, Image img) {
         log.debug("Image not found (deleted): {}", img.getPath());
         //listeners.forEach(l -> l.onImageNotFound(parent, img));

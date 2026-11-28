@@ -6,7 +6,7 @@ import me.giobyte8.galleries.persistence.models.DirStatus;
 import me.giobyte8.galleries.persistence.repositories.DirectoryRepository;
 import me.giobyte8.galleries.scanner.dto.ScanRequest;
 import me.giobyte8.galleries.scanner.scanners.MediaScanner;
-import me.giobyte8.galleries.scanner.scanners.listeners.ScanStatsContext;
+import me.giobyte8.galleries.scanner.context.ScanContext;
 import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
@@ -40,7 +40,7 @@ public class ScanService {
             return;
         }
 
-        ScanStatsContext statsContext = new ScanStatsContext(scanRequest);
-        ScanStatsContext.runWith(statsContext, () -> mediaScanner.scan(directory));
+        var context = new ScanContext(scanRequest);
+        ScanContext.runWith(context, () -> mediaScanner.scan(directory));
     }
 }

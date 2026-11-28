@@ -68,6 +68,13 @@ public class FragmentsController {
         return "admin/fragments/trigger-scan-feedback";
     }
 
+    @PostMapping("/directories/{id}/trigger-scan-refresh-meta")
+    public String triggerScanRefreshMeta(@PathVariable UUID id, Model model) {
+        var result = scanRequestsService.triggerScan(id, true);
+        model.addAttribute("result", result);
+        return "admin/fragments/trigger-scan-feedback";
+    }
+
     @GetMapping("/scan-schedules-cards")
     public String scanSchedulesCards(
             Pageable pageable,

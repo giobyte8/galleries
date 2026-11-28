@@ -60,6 +60,11 @@ public class TelemetryScanEventsListener implements ScanEventsListener {
     }
 
     @Override
+    public void onImgRefreshedMetadata(Directory parent, Image img) {
+        metricsService.increment(Metric.SCAN_IMG_FOUND_UNCHANGED);
+    }
+
+    @Override
     public void onImageNotFound(Directory parent, Image img) {
         metricsService.increment(Metric.SCAN_IMG_NOT_FOUND);
     }

@@ -7,6 +7,7 @@ import me.giobyte8.galleries.persistence.models.Image;
 import me.giobyte8.galleries.persistence.models.ScanStatus;
 import me.giobyte8.galleries.persistence.models.Video;
 import me.giobyte8.galleries.persistence.repositories.ScanStatsRepository;
+import me.giobyte8.galleries.scanner.context.ScanContext;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,12 +25,12 @@ public class StatsScanEventsListener implements ScanEventsListener {
 
     @Override
     public void onScanStarted() {
-        ScanStatsContext.current().startedAt(LocalDateTime.now());
+        ScanContext.current().stats().startedAt(LocalDateTime.now());
     }
 
     @Override
     public void onScanCompleted() {
-        var ctx = ScanStatsContext.current();
+        var ctx = ScanContext.current().stats();
         ctx.completedAt(LocalDateTime.now());
         ctx.status(ScanStatus.COMPLETED);
 
@@ -48,46 +49,53 @@ public class StatsScanEventsListener implements ScanEventsListener {
 
     @Override
     public void onDirFound(Directory parent, Directory dir) {
-        ScanStatsContext.current().incrementFoundDirectories();
+        ScanContext.current().stats().incrementFoundDirectories();
     }
 
     @Override
     public void onNewImageFound(Directory parent, Image img) {
-        ScanStatsContext.current().incrementNewImages();
+        ScanContext.current().stats().incrementNewImages();
     }
 
     @Override
     public void onUpdatedImageFound(Directory parent, Image img) {
-        ScanStatsContext.current().incrementUpdatedImages();
+        ScanContext.current().stats().incrementUpdatedImages();
     }
 
     @Override
     public void onUnchangedImageFound(Directory parent, Image img) {
-        ScanStatsContext.current().incrementUnchangedImages();
+        ScanContext.current().stats().incrementUnchangedImages();
+    }
+
+    @Override
+    public void onImgRefreshedMetadata(Directory parent, Image img) {
+        var stats = ScanContext.current().stats();
+        stats.incrementUnchangedImages();
+        stats.incrementImgRefreshedMetadata();
     }
 
     @Override
     public void onImageNotFound(Directory parent, Image img) {
-        ScanStatsContext.current().incrementNotFoundImages();
+        ScanContext.current().stats().incrementNotFoundImages();
     }
 
     @Override
     public void onNewVideoFound(Directory parent, Video video) {
-        ScanStatsContext.current().incrementNewVideos();
+        ScanContext.current().stats().incrementNewVideos();
     }
 
     @Override
     public void onUpdatedVideoFound(Directory parent, Video video) {
-        ScanStatsContext.current().incrementUpdatedVideos();
+        ScanContext.current().stats().incrementUpdatedVideos();
     }
 
     @Override
     public void onUnchangedVideoFound(Directory parent, Video video) {
-        ScanStatsContext.current().incrementUnchangedVideos();
+        ScanContext.current().stats().incrementUnchangedVideos();
     }
 
     @Override
     public void onVideoNotFound(Directory parent, Video video) {
-        ScanStatsContext.current().incrementNotFoundVideos();
+        ScanContext.current().stats().incrementNotFoundVideos();
     }
 }
