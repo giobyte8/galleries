@@ -71,8 +71,12 @@ public class Image {
     /** Returns metadata in the representation stored for an image. */
     public MFMetadata getMetadata() {
         return MFMetadata.builder()
-                .captureDateTime(captureDateTime == null ? null
-                        : captureDateTime.toOffsetDateTime().toZonedDateTime())
+                .captureDateTime(captureDateTime == null
+                        ? null
+
+                        // Persistence keeps the offset, but not the region-based zone ID.
+                        : captureDateTime.withFixedOffsetZone()
+                )
                 .rawCaptureDateTime(rawCaptureDateTime)
                 .captureDateTimeSource(captureDateTimeSource)
                 .gpsLatitude(gpsLatitude == null ? null
