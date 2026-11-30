@@ -1,8 +1,11 @@
 package me.giobyte8.galleries.scanner.metadata.reader.datetime;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -53,6 +56,30 @@ class FilenameDateTimeParserTest {
         assertEquals(15, result.orElseThrow().getHour());
         assertEquals(51, result.orElseThrow().getMinute());
         assertEquals(2, result.orElseThrow().getSecond());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "PHOTO-2026-07-04-21-27-36.jpg, 2026-07-04T21:27:36Z",
+            "PHOTO-2025-11-18-09-01-41-2.jpg, 2025-11-18T09:01:41Z",
+            "PHOTO-2025-08-30-20-57-50-2.jpg, 2025-08-30T20:57:50Z",
+            "PHOTO-2026-10-13-10-07-44.jpg, 2026-10-13T10:07:44Z",
+            "PHOTO_2026_07_04_21_27_36.jpg, 2026-07-04T21:27:36Z",
+            "PHOTO_2025_11_18_09_01_41_2.jpg, 2025-11-18T09:01:41Z",
+            "PHOTO_2025_08_30_20_57_50_2.jpg, 2025-08-30T20:57:50Z",
+            "PHOTO_2026_10_13_10_07_44.jpg, 2026-10-13T10:07:44Z"
+    })
+    void parsesSeparatedDateAndTime(String filename, String expected) {
+        var result = parser.parse(filename);
+
+        assertEquals(ZonedDateTime.parse(expected), result.orElseThrow());
+    }
+
+    @Test
+    void rejectsInvalidDateWithSeparatedComponents() {
+        assertFalse(
+                parser.parse("PHOTO-2025-02-30-12-00-00.jpg").isPresent()
+        );
     }
 
     @Test

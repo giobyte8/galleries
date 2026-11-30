@@ -249,7 +249,7 @@ class ImageMetaReaderTest {
         when(meta.getDirectoriesOfType(GpsDirectory.class))
                 .thenReturn(List.of());
 
-        var filename = "Screenshot_20241130_213529_sysui.png";
+        var filename = "PHOTO-2026-07-04-21-27-36.jpg";
         var result = new ImgDrewAccessor(
                 MediaFormat.Png,
                 meta,
@@ -262,12 +262,12 @@ class ImageMetaReaderTest {
                 CaptureDateTimeSource.FILENAME,
                 result.getCaptureDateTimeSource()
         );
-        assertEquals(2024, result.getCaptureDateTime().getYear());
-        assertEquals(11, result.getCaptureDateTime().getMonthValue());
-        assertEquals(30, result.getCaptureDateTime().getDayOfMonth());
+        assertEquals(2026, result.getCaptureDateTime().getYear());
+        assertEquals(7, result.getCaptureDateTime().getMonthValue());
+        assertEquals(4, result.getCaptureDateTime().getDayOfMonth());
         assertEquals(21, result.getCaptureDateTime().getHour());
-        assertEquals(35, result.getCaptureDateTime().getMinute());
-        assertEquals(29, result.getCaptureDateTime().getSecond());
+        assertEquals(27, result.getCaptureDateTime().getMinute());
+        assertEquals(36, result.getCaptureDateTime().getSecond());
     }
 
     @Test

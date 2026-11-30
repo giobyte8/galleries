@@ -21,6 +21,8 @@ import java.util.regex.Pattern;
 /// * `yyyy-MM-dd'T'HHmmss`
 /// * `yyyyMMdd_HHmmss`
 /// * `yyyyMMddHHmmss`
+/// * `yyyy-MM-dd-HH-mm-ss`
+/// * `yyyy_MM_dd_HH_mm_ss`
 ///
 /// Text, including digits, may appear before or after a date-time. When a name
 /// contains multiple candidates, the first valid candidate from left to right
@@ -33,6 +35,8 @@ import java.util.regex.Pattern;
 /// Screenshot_20241130_213529_sysui.png
 /// 20230703_093306.png
 /// NA14-20211029155102a.jpg
+/// PHOTO-2026-07-04-21-27-36.jpg
+/// PHOTO_2026_07_04_21_27_36.jpg
 /// ```
 @Component
 @Order(6)
@@ -50,6 +54,20 @@ class FilenameDateTimeParser implements DateTimeParser {
             new PatternRule(
                     Pattern.compile("(?=(\\d{14}))"),
                     DateTimeFormatter.ofPattern("uuuuMMddHHmmss")
+            ),
+            new PatternRule(
+                    Pattern.compile(
+                            "(?=(\\d{4}-\\d{2}-\\d{2}-"
+                                    + "\\d{2}-\\d{2}-\\d{2}))"
+                    ),
+                    DateTimeFormatter.ofPattern("uuuu-MM-dd-HH-mm-ss")
+            ),
+            new PatternRule(
+                    Pattern.compile(
+                            "(?=(\\d{4}_\\d{2}_\\d{2}_"
+                                    + "\\d{2}_\\d{2}_\\d{2}))"
+                    ),
+                    DateTimeFormatter.ofPattern("uuuu_MM_dd_HH_mm_ss")
             )
     );
 
