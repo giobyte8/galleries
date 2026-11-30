@@ -238,8 +238,16 @@ class ImageMetaReaderTest {
         assertEquals(15, result.datetime().getDayOfMonth());
     }
 
-    @Test
-    void captureDateTimeFallsBackToFilenameWhenExifCannotBeParsed() {
+    @ParameterizedTest
+    @CsvSource({
+            "PHOTO-2026-07-04-21-27-36.jpg, 2026-07-04T21:27:36Z",
+            "Screenshot 2024-05-14 at 3.09.06 p.m..png, "
+                    + "2024-05-14T15:09:06Z"
+    })
+    void captureDateTimeFallsBackToFilenameWhenExifCannotBeParsed(
+            String filename,
+            String expected
+    ) {
         var meta = mock(Metadata.class);
         var exifDir = mockDatetimeOriginal("not a datetime", null);
         when(meta.getDirectoriesOfType(ExifSubIFDDirectory.class))
@@ -249,7 +257,6 @@ class ImageMetaReaderTest {
         when(meta.getDirectoriesOfType(GpsDirectory.class))
                 .thenReturn(List.of());
 
-        var filename = "Screenshot 2024-05-14 at 3.09.06 p.m..png";
         var result = new ImgDrewAccessor(
                 MediaFormat.Png,
                 meta,
@@ -262,12 +269,10 @@ class ImageMetaReaderTest {
                 CaptureDateTimeSource.FILENAME,
                 result.getCaptureDateTimeSource()
         );
-        assertEquals(2024, result.getCaptureDateTime().getYear());
-        assertEquals(5, result.getCaptureDateTime().getMonthValue());
-        assertEquals(14, result.getCaptureDateTime().getDayOfMonth());
-        assertEquals(15, result.getCaptureDateTime().getHour());
-        assertEquals(9, result.getCaptureDateTime().getMinute());
-        assertEquals(6, result.getCaptureDateTime().getSecond());
+        assertEquals(
+                ZonedDateTime.parse(expected),
+                result.getCaptureDateTime()
+        );
     }
 
     @Test
