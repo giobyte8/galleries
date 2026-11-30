@@ -75,10 +75,79 @@ class FilenameDateTimeParserTest {
         assertEquals(ZonedDateTime.parse(expected), result.orElseThrow());
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "2010-12-23-191334.jpg, 2010-12-23T19:13:34Z",
+            "Screenshot 2023-09-29 at 16.59.59.png, 2023-09-29T16:59:59Z",
+            "Screenshot 2023-04-26 at 2.02.54.png, 2023-04-26T02:02:54Z",
+            "Screenshot 2024-05-14 at 3.09.06 p.m..png, 2024-05-14T15:09:06Z",
+            "Screenshot 2024-08-26 at 7.44.24 a.m..png, 2024-08-26T07:44:24Z",
+            "Screenshot 2024-08-27 at 7.12.17 pm.png, 2024-08-27T19:12:17Z",
+            "Screenshot 2024-08-27 AT 12.12.17 PM.png, 2024-08-27T12:12:17Z",
+            "Screenshot 2024-08-27 at 12.12.17 am.png, 2024-08-27T00:12:17Z"
+    })
+    void parsesCompactClockAndScreenshotDateTimes(
+            String filename,
+            String expected
+    ) {
+        assertEquals(
+                ZonedDateTime.parse(expected),
+                parser.parse(filename).orElseThrow()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "Snapshot_20130121_10, 2013-01-21T00:00:00Z",
+            "Snapshot_20130114_2.jpg, 2013-01-14T00:00:00Z",
+            "IMG-20141227-WA0008.jpg, 2014-12-27T00:00:00Z",
+            "My linux desktop on 2013-05-03.png, 2013-05-03T00:00:00Z",
+            "Linux mint 14  2013-05-17.png, 2013-05-17T00:00:00Z"
+    })
+    void parsesDateOnlyFilenamesAtMidnight(
+            String filename,
+            String expected
+    ) {
+        assertEquals(
+                ZonedDateTime.parse(expected),
+                parser.parse(filename).orElseThrow()
+        );
+    }
+
+    @Test
+    void prefersFullDateTimeOverEarlierDateOnlyMatch() {
+        var result = parser.parse(
+                "2013-05-03 copy Screenshot 2023-09-29 at 16.59.59.png"
+        );
+
+        assertEquals(
+                ZonedDateTime.parse("2023-09-29T16:59:59Z"),
+                result.orElseThrow()
+        );
+    }
+
+    @Test
+    void fallsBackToDateOnlyWhenFullTimeIsInvalid() {
+        var result = parser.parse("Screenshot 2025-02-28 at 25.99.99.png");
+
+        assertEquals(
+                ZonedDateTime.parse("2025-02-28T00:00:00Z"),
+                result.orElseThrow()
+        );
+    }
+
     @Test
     void rejectsInvalidDateWithSeparatedComponents() {
         assertFalse(
                 parser.parse("PHOTO-2025-02-30-12-00-00.jpg").isPresent()
+        );
+    }
+
+    @Test
+    void rejectsInvalidDateWithDottedTime() {
+        assertFalse(
+                parser.parse("Screenshot 2025-02-30 at 12.00.00.png")
+                        .isPresent()
         );
     }
 
